@@ -15,10 +15,10 @@ A 2-minute interactive explainer: *the AI found the right memory — why does it
 
 1. **第一幕 · 交接悖论** — 同样 3 条记忆，换三种递法（纯文本 / 加回执 / 逐条工具历史），AI 反应完全不同。
    *Act 1* — same 3 facts, three handoff styles, opposite behavior.
-2. **第二幕 · 真实赛跑** — 三种交接方式的执行赛跑动画：准确率相同，逐条历史却多跑近 2 倍轮次。
-   *Act 2* — an animated execution race: same accuracy, nearly 2× the rounds.
-3. **第三幕 · 如何破局** — 一行回执、换成纯文本，胜过复杂的模型内部干预。
-   *Act 3* — simple handoff fixes beat internal model surgery.
+2. **第二幕 · 真实赛跑** — 纯文本交接与逐条工具历史的执行赛跑动画：准确率相同、调用次数几乎一样，逐条历史却多跑近 2 倍轮次。
+   *Act 2* — an animated execution race (plain text vs one-by-one tool history): same accuracy and nearly identical call count, yet nearly 2× the rounds.
+3. **第三幕 · 如何破局** — 不用重训模型，加一行「已查回执」即可把多余重搜直降 89%。
+   *Act 3* — no retraining needed: adding a single receipt line cuts redundant searches by 89%.
 
 ## 文件 / Files
 

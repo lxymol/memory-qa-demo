@@ -56,7 +56,6 @@
 
         <div class="legend-strip" aria-label="color legend">
           <span class="lg lg-emerald" data-i18n="legendPlain"></span>
-          <span class="lg lg-indigo" data-i18n="legendGrouped"></span>
           <span class="lg lg-terra" data-i18n="legendSerial"></span>
         </div>
 
@@ -151,7 +150,7 @@
         <div class="twist" id="twist">
           <h3 class="twist-title" data-i18n="twistTitle"></h3>
           <div class="twist-cmp">
-            <div class="twist-side twist-indigo">
+            <div class="twist-side twist-emerald">
               <span class="twist-label" data-i18n="twistLeftLabel"></span>
               <span class="twist-calls" data-i18n="twistLeftCalls"></span>
               <span class="twist-rounds" data-i18n="twistLeftRounds"></span>
@@ -165,15 +164,6 @@
           </div>
           <p class="twist-why" data-i18n="twistWhy"></p>
         </div>
-
-        <div class="cliff-wrap">
-          <button type="button" class="btn-ghost" id="cliff-toggle" aria-expanded="false" aria-controls="cliff"></button>
-          <div class="cliff card" id="cliff" hidden>
-            <h4 data-i18n="cliffTitle"></h4>
-            <div class="cliff-chart" id="cliff-chart"></div>
-            <p class="cliff-cap" data-i18n="cliffCap"></p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -186,12 +176,7 @@
           <p class="lead" data-i18n="a3Lead"></p>
         </header>
 
-        <div class="seg" role="tablist" id="fix-tabs">
-          <button type="button" role="tab" data-fix="receipt" data-i18n="fixTabA"></button>
-          <button type="button" role="tab" data-fix="surgery" data-i18n="fixTabB"></button>
-        </div>
-
-        <div class="card fix" id="fix" aria-live="polite"></div>
+        <div class="card fix" id="fix" data-reveal aria-live="polite"></div>
       </div>
     </section>
 
@@ -212,11 +197,6 @@
             <span class="pr-icon" aria-hidden="true">✓</span>
             <h4 data-i18n="pr2Title"></h4>
             <p data-i18n="pr2Body"></p>
-          </article>
-          <article class="principle pr-terra">
-            <span class="pr-icon" aria-hidden="true">🔗</span>
-            <h4 data-i18n="pr3Title"></h4>
-            <p data-i18n="pr3Body"></p>
           </article>
         </div>
         <p class="footnote" data-i18n="footNote"></p>

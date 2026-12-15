@@ -26,7 +26,6 @@
       pipeFocus: "本研究核心",
       pipe4: "回答用户",
       legendPlain: "纯文本 / 回执",
-      legendGrouped: "合并的工具历史",
       legendSerial: "逐条工具历史",
       heroCta: "动手试试看 ↓",
 
@@ -93,16 +92,14 @@
 
       a2Kicker: "第二幕 · 为什么重要（最反直觉的发现）",
       a2Heading: "准确率完全一样，为什么多跑了近 2 倍轮次？",
-      a2Lead: "我们在旗舰商业模型（Gemini）上测试了 83 道真实多步工具任务。<br>点击下方按钮，看三种交接方式的真实执行赛跑：",
+      a2Lead: "我们在旗舰商业模型（Gemini）上测试了 83 道真实多步工具任务。<br>点击下方按钮，看两种交接方式的真实执行赛跑：",
       racePlay: "▶ 播放真实赛跑动画",
       raceReplay: "↻ 重新赛跑",
       raceRunning: "⏳ 赛跑中…",
       raceLegend: "每个方块 = 一轮对话 · 🔍 = 一次工具调用（示意，终点数字为 83 题实测平均）",
       lane_plain: "纯文本交接",
-      lane_grouped: "合并工具历史（哪怕只合并 1 对！）",
       lane_serial: "逐条工具历史（最常见默认日志）",
       ctx_plain: "背景：直接贴纯文本",
-      ctx_grouped: "历史：[🔍] [🔍] [🔍+🔍] [🔍] ← 仅合并 1 对",
       ctx_serial: "历史：[🔍] [🔍] [🔍] [🔍] [🔍] ← 5 次拆成 5 轮",
       mRounds: "轮次",
       mCost: "阅读开销",
@@ -119,32 +116,17 @@
       nearly2x: "近 2×",
 
       twistTitle: "🤯 最反直觉的地方：不是「查得更多」，而是「不敢一起查」！",
-      twistLeftLabel: "合并的工具历史",
-      twistLeftCalls: "平均 <b>7.1</b> 次调用",
-      twistLeftRounds: "→ 仅用 <b>3.2</b> 轮",
+      twistLeftLabel: "纯文本交接",
+      twistLeftCalls: "平均 <b>6.3</b> 次调用",
+      twistLeftRounds: "→ 仅用 <b>3.0</b> 轮",
       twistRightLabel: "逐条工具历史",
-      twistRightCalls: "平均 <b>6.4</b> 次调用（更少！）",
+      twistRightCalls: "平均 <b>6.4</b> 次调用（几乎一样！）",
       twistRightRounds: "→ 却拖了 <b>5.8</b> 轮",
-      twistWhy: "逐条历史把模型「教」成每轮只查 1.3 次（原本能并行查 3.2 次）。轮次一多，越来越长的上下文就要反复重读——阅读量约 1.8 倍，正确率却一分未涨。",
-
-      cliffShow: "查看全部 7 组测试的「断崖相变」 ↓",
-      cliffHide: "收起断崖图 ↑",
-      cliffTitle: "7 种交接方式的平均轮次（83 道任务）",
-      cliff1: "纯文本（标准）",
-      cliff2: "纯文本（问题前置）",
-      cliff3: "纯文本（带工具声明）",
-      cliff4: "工具历史（全部合并）",
-      cliff5: "工具历史（仅合并末尾 1 对）",
-      cliff6: "工具历史（仅合并靠前 1 对）",
-      cliff7: "逐条工具历史（全部拆散）",
-      cliffJump: "断崖！",
-      cliffCap: "前 6 种方式稳稳停在 3.0–3.4 轮；唯有「全部逐条拆开」时，轮次断崖式飙升到 5.8 轮。<br>阅读开销约 1.8 倍，正确率仍是 70%，另有 5 题耗尽轮次上限。",
+      twistWhy: "调用次数几乎一模一样，但逐条历史把模型「教」成每轮只敢查 1.3 次（纯文本下原本每轮能并行查 3.2 次）。轮次一多，越来越长的对话就要反复重读——阅读量约 1.8 倍，正确率却一分未涨。",
 
       a3Kicker: "第三幕 · 如何解决",
-      a3Heading: "不用重训模型，改几行「交接方式」就是最强解法",
-      a3Lead: "既然病根在「递交格式」而不是「模型太笨」，我们对比了轻量级交接改法与复杂的模型内部干预：",
-      fixTabA: "解法一：加一行「已查回执」",
-      fixTabB: "解法二：换纯文本 vs 模型内部「注意力手术」",
+      a3Heading: "不用重训模型，加一行「已查回执」就能破局",
+      a3Lead: "既然病根在「递交格式」而不是「模型太笨」，只需在纯文本证据前附上一行简短回执，就能大幅压低多余重搜：",
       fixATitle: "加一行查完回执，多余重搜直降 89%",
       fixASub: "一个开源模型（Ministral-3）· 120 道真实长对话记忆题",
       fixARow1: "仅给纯文本",
@@ -154,23 +136,13 @@
       fixAEqual: "与直接禁用工具时的 80 / 120 持平",
       fixAZero: "0 次强行中断",
       fixANote: "注：这是一项零训练的协议设计原则——对会读文本回执的模型效果极佳，但不同模型敏感度不同，跨模型普遍泛化仍需结合具体场景验证。",
-      fixBTitle: "直接改纯文本，完胜复杂的模型内部注意力手术",
-      fixBSub: "47 道调参时从未见过的记忆题 · 两个不同家族的开源模型 · 答对且有据可查的题数",
-      modelBoth: "两模型同屏对比",
-      armSerial: "逐条工具历史（原样）",
-      armSurgery: "内部注意力手术（修改模型注意力头）",
-      armPlain: "直接换纯文本交接（零模型改动）",
-      winner: "🏆 最高",
-      fixBCap: "精准干预模型内部注意力既难部署、换个模型家族又容易失效；而把交接格式直接改成纯文本，在两个不同家族模型上都轻松拿到最高分。",
 
       tkLabel: "一句话核心启示",
       tkQuote: "把「已经查过什么」的记录，和「怎样一步步调用工具」的示范彻底分开。",
       pr1Title: "优先用纯文本交接证据",
-      pr1Body: "查完后直接整理成清晰文本交给模型，比塞入冗长的逐条工具日志更准、更快、更省钱。",
+      pr1Body: "查完后直接整理成清晰文本交给模型，比塞入冗长的逐条工具日志更快、更省钱，也不会把模型带偏成逐条慢查。",
       pr2Title: "附带一行「已查完」回执",
-      pr2Body: "明确告知模型检索已完成、查过哪些来源，可大幅减少不必要的重复搜索。",
-      pr3Title: "若必留历史，切忌全部逐条拆散",
-      pr3Body: "哪怕只把历史中的一对工具调用合并展示，就能打破「一次只查一条」的模仿惯性。",
+      pr2Body: "明确告知模型检索已完成、查过哪些来源，可把多余重复搜索大幅压低，同时不给任何工具语法示范。",
       footNote: "数据说明：页内实验数字均源自真实可控评测（涵盖旗舰商业与主流开源模型）；「京都参会」为原创教学情景。纯静态页面，离线可用。",
       backTop: "↑ 回到开头"
     },
@@ -193,7 +165,6 @@
       pipeFocus: "Our Focus",
       pipe4: "Answer User",
       legendPlain: "Plain text / Receipt",
-      legendGrouped: "Grouped tool history",
       legendSerial: "One-by-one tool history",
       heroCta: "Try It Yourself ↓",
 
@@ -260,16 +231,14 @@
 
       a2Kicker: "ACT 2 · THE COUNTER-INTUITIVE DISCOVERY",
       a2Heading: "Exact Same Accuracy. Nearly 2× the Rounds and 1.8× the Cost.",
-      a2Lead: "We tested a flagship Gemini model on 83 real multi-step tasks.<br>Press play to watch how three handoff formats race side by side:",
+      a2Lead: "We tested a flagship Gemini model on 83 real multi-step tasks.<br>Press play to watch how the two handoff formats race side by side:",
       racePlay: "▶ Play Execution Race",
       raceReplay: "↻ Replay Race",
       raceRunning: "⏳ Racing…",
       raceLegend: "Each block = one round · 🔍 = one tool call (illustrative; finish numbers are measured 83-task averages)",
       lane_plain: "Plain Text Handoff",
-      lane_grouped: "Grouped Tool History (Even 1 Pair!)",
       lane_serial: "One-by-One Tool History (Default Log Format)",
       ctx_plain: "Context: Plain text summary",
-      ctx_grouped: "History: [🔍] [🔍] [🔍+🔍] [🔍] ← just 1 pair grouped",
       ctx_serial: "History: [🔍] [🔍] [🔍] [🔍] [🔍] ← 5 separate single turns",
       mRounds: "Rounds",
       mCost: "Reading cost",
@@ -286,32 +255,17 @@
       nearly2x: "~2×",
 
       twistTitle: "🤯 The Twist: It Didn't Make More Calls — It Stopped Batching Them!",
-      twistLeftLabel: "Grouped tool history",
-      twistLeftCalls: "<b>7.1</b> calls on average",
-      twistLeftRounds: "→ just <b>3.2</b> rounds",
+      twistLeftLabel: "Plain text handoff",
+      twistLeftCalls: "<b>6.3</b> calls on average",
+      twistLeftRounds: "→ just <b>3.0</b> rounds",
       twistRightLabel: "One-by-one tool history",
-      twistRightCalls: "<b>6.4</b> calls (FEWER!)",
+      twistRightCalls: "<b>6.4</b> calls (nearly identical!)",
       twistRightRounds: "→ yet <b>5.8</b> rounds",
-      twistWhy: "One-by-one turns teach the model to call ~1.3 tools per round instead of ~3.2. More rounds means re-reading a growing conversation each time — ~1.8× the reading for zero accuracy gain.",
-
-      cliffShow: "See the “Cliff” Across All 7 Conditions ↓",
-      cliffHide: "Hide the cliff chart ↑",
-      cliffTitle: "Average rounds for 7 handoff formats (83 tasks)",
-      cliff1: "Plain Text (Standard)",
-      cliff2: "Plain Text (Question First)",
-      cliff3: "Plain Text (+ Tool List)",
-      cliff4: "History (All Grouped)",
-      cliff5: "History (1 Late Pair Grouped)",
-      cliff6: "History (1 Early Pair Grouped)",
-      cliff7: "History (All One-by-One)",
-      cliffJump: "Cliff!",
-      cliffCap: "Six formats stay flat at 3.0–3.4 rounds — then pure one-by-one history leaps to 5.8 rounds.<br>Reading cost rises ~1.8×, accuracy stays at 70%, and 5 tasks hit the round limit.",
+      twistWhy: "Total calls barely changed, yet one-by-one turns taught the model to call ~1.3 tools per round instead of ~3.2 under plain text. More rounds mean re-reading a growing chat each time — ~1.8× the reading for zero accuracy gain.",
 
       a3Kicker: "ACT 3 · HOW TO FIX IT",
-      a3Heading: "No Retraining Needed. Simple Handoff Fixes Beat Complex Model Surgery.",
-      a3Lead: "Since the bottleneck lies in how memory is handed over, we compared simple handoff fixes against complex internal steering of the model:",
-      fixTabA: "Fix 1: Add a 1-Line Receipt",
-      fixTabB: "Fix 2: Plain Text vs Internal Attention Surgery",
+      a3Heading: "No Retraining Needed. One Line of Clean Handoff Solves It.",
+      a3Lead: "Since the bottleneck lies in how memory is handed over, adding a single plain-text receipt line cuts wasted re-fetching dramatically:",
       fixATitle: "One Receipt Line Cuts Redundant Searches by 89%",
       fixASub: "One open model (Ministral-3) · 120 real long-chat memory questions",
       fixARow1: "Plain text only",
@@ -321,23 +275,13 @@
       fixAEqual: "matches the 80 / 120 with tools switched off",
       fixAZero: "0 forced cut-offs",
       fixANote: "Note: A promising training-free design principle — highly effective on models that heed textual receipts, though sensitivity varies across model families.",
-      fixBTitle: "Plain Text Beats Internal Attention Surgery",
-      fixBSub: "47 memory questions never seen during tuning · two open-model families · correct, grounded answers",
-      modelBoth: "Compare Both",
-      armSerial: "Step-by-step history (as is)",
-      armSurgery: "Internal attention steering (edit attention heads)",
-      armPlain: "Plain text handoff (zero model changes)",
-      winner: "🏆 Winner",
-      fixBCap: "Targeted attention surgery is hard to deploy and brittle across model families. Simply switching the handoff to plain text wins on both.",
 
       tkLabel: "ONE-LINE TAKEAWAY",
       tkQuote: "Separate the record of what was searched from the demonstration of how to search.",
       pr1Title: "Prefer Plain-Text Evidence Handoff",
-      pr1Body: "Hand over retrieved facts as clean text instead of verbose tool logs — faster, cheaper, and often more accurate.",
+      pr1Body: "Hand over retrieved facts as clean text instead of verbose tool logs — faster, cheaper, and without nudging the model into slow one-by-one calls.",
       pr2Title: "Include a 1-Line “Already Checked” Receipt",
       pr2Body: "Tell the model what was already searched so it stops redundant re-fetching — without demonstrating tool syntax.",
-      pr3Title: "If Keeping Tool Logs, Group Past Calls",
-      pr3Body: "Merging even a single pair of past calls breaks the one-at-a-time imitation trap and cuts rounds nearly in half.",
       footNote: "Note: All reported measurements come from controlled evaluations across commercial and open-weight models; the Kyoto trip scenario is an original synthetic illustration. Pure static site, works offline.",
       backTop: "↑ Back to top"
     }
@@ -360,32 +304,14 @@
   var DOUBLE = [95, 12, 60]; // of 120
 
   var LANES = [
-    { id: "plain",   tone: "emerald", beats: [3, 3, "done"],         rounds: "3.0", cost: 1.0, tokens: "15.0k", acc: "70%", timeouts: 0 },
-    { id: "grouped", tone: "indigo",  beats: [3, 3, "done"],         rounds: "3.3", cost: 1.2, tokens: "17.6k", acc: "71%", timeouts: 0 },
-    { id: "serial",  tone: "terra",   beats: [1, 1, 1, 1, 1, "done"], rounds: "5.8", cost: 1.8, tokens: "27.7k", acc: "70%", timeouts: 5 }
+    { id: "plain",  tone: "emerald", beats: [3, 3, "done"],         rounds: "3.0", cost: 1.0, tokens: "15.0k", acc: "70%", timeouts: 0 },
+    { id: "serial", tone: "terra",   beats: [1, 1, 1, 1, 1, "done"], rounds: "5.8", cost: 1.8, tokens: "27.7k", acc: "70%", timeouts: 5 }
   ];
   var RACE_BEATS = 6;
   var BEAT_MS = 700;
   var COST_SCALE = 2.0; // meter full width = 2.0x
 
-  var CLIFF = [
-    { key: "cliff1", v: 3.0, tone: "emerald" },
-    { key: "cliff2", v: 3.0, tone: "emerald" },
-    { key: "cliff3", v: 3.0, tone: "emerald" },
-    { key: "cliff4", v: 3.2, tone: "indigo" },
-    { key: "cliff5", v: 3.3, tone: "indigo" },
-    { key: "cliff6", v: 3.4, tone: "indigo" },
-    { key: "cliff7", v: 5.8, tone: "terra" }
-  ];
-  var CLIFF_MAX = 6.8;
-
   var RECEIPT_FIX = { before: 129, after: 14, scoreBefore: 77, scoreAfter: 80, total: 120 };
-
-  var SURGERY = {
-    nemo:  { name: "Mistral-Nemo (12B)", serial: 1, surgery: 17, plain: 24 },
-    llama: { name: "Llama-3.1 (8B)",     serial: 5, surgery: 11, plain: 21 }
-  };
-  var SURGERY_TOTAL = 47;
 
   /* ------------------------------------------------------------------ *
    * 3. State
@@ -397,10 +323,7 @@
     mode: "receipt",
     raceBeat: reduceMotion ? RACE_BEATS : 0,
     racing: false,
-    racePlayed: reduceMotion,
-    cliffOpen: false,
-    fix: "receipt",
-    surgeryModel: "both"
+    racePlayed: reduceMotion
   };
   var raceTimer = null;
 
@@ -672,103 +595,41 @@
     }, reduceMotion ? 250 : BEAT_MS);
   }
 
-  function renderCliff() {
-    var html = "";
-    CLIFF.forEach(function (c, i) {
-      var w = (c.v / CLIFF_MAX * 100).toFixed(1) + "%";
-      html += '<div class="cl-row cl-' + c.tone + '">' +
-        '<span class="cl-label">' + esc(tr(c.key)) + "</span>" +
-        '<div class="cl-track"><span class="cl-bar" data-w="' + w + '" style="transition-delay:' + (i * 60) + 'ms"></span>' +
-        '<b class="cl-val mono">' + c.v.toFixed(1) + "</b>" +
-        (c.tone === "terra" ? '<em class="cl-jump">' + esc(tr("cliffJump")) + "</em>" : "") +
-        "</div></div>";
-    });
-    var el = $("#cliff-chart");
-    el.innerHTML = html;
-    if (state.cliffOpen) growBars(el);
-  }
-
-  function renderCliffToggle() {
-    var btn = $("#cliff-toggle");
-    btn.textContent = state.cliffOpen ? tr("cliffHide") : tr("cliffShow");
-    btn.setAttribute("aria-expanded", String(state.cliffOpen));
-    $("#cliff").hidden = !state.cliffOpen;
-  }
-
   /* ------------------------------------------------------------------ *
-   * 7. Act 3 — fixes
+   * 7. Act 3 — 1-line receipt fix
    * ------------------------------------------------------------------ */
-  function hbar(label, value, total, tone, extra, isWinner) {
-    var w = (value / total * 100).toFixed(1) + "%";
-    return '<div class="hb hb-' + tone + (isWinner ? " is-winner" : "") + '">' +
-      '<span class="hb-label">' + esc(label) + "</span>" +
-      '<div class="hb-track"><span class="hb-fill" data-w="' + w + '"></span></div>' +
-      '<span class="hb-val"><b>' + value + "</b><small> / " + total + "</small>" +
-      (isWinner ? ' <em class="win">' + esc(tr("winner")) + "</em>" : "") + (extra || "") + "</span></div>";
-  }
-
   function renderFix() {
-    $all("#fix-tabs button").forEach(function (b) {
-      var on = b.getAttribute("data-fix") === state.fix;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-selected", String(on));
-    });
-    var f = RECEIPT_FIX, html = "";
-    if (state.fix === "receipt") {
-      var icons = function (n, cls) {
-        var s = "", dots = Math.round(n / 3);
-        for (var i = 0; i < dots; i++) s += '<i class="' + cls + '" style="--i:' + i + '"></i>';
-        return s;
-      };
-      html =
-        '<h3 class="fix-title">' + esc(tr("fixATitle")) + "</h3>" +
-        '<p class="card-sub">' + esc(tr("fixASub")) + "</p>" +
-        '<div class="rf">' +
-          '<div class="rf-row rf-before">' +
-            '<span class="rf-label">' + esc(tr("fixARow1")) + "</span>" +
-            '<div class="rf-meter"><span class="rf-fill" data-w="100%"></span></div>' +
-            '<span class="rf-num"><b>' + f.before + "</b> " + esc(tr("fixASearches")) + "</span>" +
-            '<div class="rf-dots">' + icons(f.before, "sd sd-amber") + "</div>" +
-            '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreBefore + "</b> / " + f.total + "</span>" +
-          "</div>" +
-          '<div class="rf-receipt mono">' + esc(tr("receiptLine")) + "</div>" +
-          '<div class="rf-row rf-after">' +
-            '<span class="rf-label">' + esc(tr("fixARow2")) + "</span>" +
-            '<div class="rf-meter"><span class="rf-fill" data-w="' + (f.after / f.before * 100).toFixed(1) + '%"></span></div>' +
-            '<span class="rf-num"><b>' + f.after + "</b> " + esc(tr("fixASearches")) + ' <em class="drop">−89%</em></span>' +
-            '<div class="rf-dots">' + icons(f.after, "sd sd-emerald") + "</div>" +
-            '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreAfter + "</b> / " + f.total +
-              ' <em class="eq">' + esc(tr("fixAEqual")) + '</em> <em class="eq">' + esc(tr("fixAZero")) + "</em></span>" +
-          "</div>" +
+    var f = RECEIPT_FIX;
+    var icons = function (n, cls) {
+      var s = "", dots = Math.round(n / 3);
+      for (var i = 0; i < dots; i++) s += '<i class="' + cls + '" style="--i:' + i + '"></i>';
+      return s;
+    };
+    var html =
+      '<h3 class="fix-title">' + esc(tr("fixATitle")) + "</h3>" +
+      '<p class="card-sub">' + esc(tr("fixASub")) + "</p>" +
+      '<div class="rf">' +
+        '<div class="rf-row rf-before">' +
+          '<span class="rf-label">' + esc(tr("fixARow1")) + "</span>" +
+          '<div class="rf-meter"><span class="rf-fill" data-w="100%"></span></div>' +
+          '<span class="rf-num"><b>' + f.before + "</b> " + esc(tr("fixASearches")) + "</span>" +
+          '<div class="rf-dots">' + icons(f.before, "sd sd-amber") + "</div>" +
+          '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreBefore + "</b> / " + f.total + "</span>" +
         "</div>" +
-        '<p class="note">' + esc(tr("fixANote")) + "</p>";
-    } else {
-      var models = state.surgeryModel === "both" ? ["nemo", "llama"] : [state.surgeryModel];
-      html =
-        '<h3 class="fix-title">' + esc(tr("fixBTitle")) + "</h3>" +
-        '<p class="card-sub">' + esc(tr("fixBSub")) + "</p>" +
-        '<div class="mswitch" role="group">' +
-          ["nemo", "llama", "both"].map(function (m) {
-            var label = m === "both" ? tr("modelBoth") : SURGERY[m].name;
-            return '<button type="button" data-model="' + m + '" aria-pressed="' + (state.surgeryModel === m) + '" class="' + (state.surgeryModel === m ? "is-active" : "") + '">' + esc(label) + "</button>";
-          }).join("") +
+        '<div class="rf-receipt mono">' + esc(tr("receiptLine")) + "</div>" +
+        '<div class="rf-row rf-after">' +
+          '<span class="rf-label">' + esc(tr("fixARow2")) + "</span>" +
+          '<div class="rf-meter"><span class="rf-fill" data-w="' + (f.after / f.before * 100).toFixed(1) + '%"></span></div>' +
+          '<span class="rf-num"><b>' + f.after + "</b> " + esc(tr("fixASearches")) + ' <em class="drop">−89%</em></span>' +
+          '<div class="rf-dots">' + icons(f.after, "sd sd-emerald") + "</div>" +
+          '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreAfter + "</b> / " + f.total +
+            ' <em class="eq">' + esc(tr("fixAEqual")) + '</em> <em class="eq">' + esc(tr("fixAZero")) + "</em></span>" +
         "</div>" +
-        '<div class="sg-grid' + (models.length > 1 ? " is-two" : "") + '">' +
-          models.map(function (m) {
-            var d = SURGERY[m];
-            return '<div class="sg-model"><h4>' + esc(d.name) + "</h4>" +
-              hbar(tr("armSerial"), d.serial, SURGERY_TOTAL, "terra") +
-              hbar(tr("armSurgery"), d.surgery, SURGERY_TOTAL, "amber") +
-              hbar(tr("armPlain"), d.plain, SURGERY_TOTAL, "emerald", "", true) +
-              "</div>";
-          }).join("") +
-        "</div>" +
-        '<p class="fix-cap">' + esc(tr("fixBCap")) + "</p>";
-    }
+      "</div>" +
+      '<p class="note">' + esc(tr("fixANote")) + "</p>";
     var el = $("#fix");
     el.innerHTML = html;
-    if (!reduceMotion) { el.classList.remove("swap-in"); void el.offsetWidth; el.classList.add("swap-in"); }
-    growBars(el);
+    if (isRevealed(el)) growBars(el);
   }
 
   /* ------------------------------------------------------------------ *
@@ -780,8 +641,6 @@
     renderFlip();
     renderDouble();
     buildLanes();
-    renderCliff();
-    renderCliffToggle();
     renderFix();
   }
 
@@ -835,28 +694,6 @@
     });
 
     $("#race-play").addEventListener("click", playRace);
-
-    $("#cliff-toggle").addEventListener("click", function () {
-      state.cliffOpen = !state.cliffOpen;
-      renderCliffToggle();
-      if (state.cliffOpen) {
-        $all(".cl-bar", $("#cliff-chart")).forEach(function (b) { b.style.width = "0"; });
-        growBars($("#cliff-chart"));
-      }
-    });
-
-    $("#fix-tabs").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-fix]");
-      if (!b || b.getAttribute("data-fix") === state.fix) return;
-      state.fix = b.getAttribute("data-fix");
-      renderFix();
-    });
-    $("#fix").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-model]");
-      if (!b || b.getAttribute("data-model") === state.surgeryModel) return;
-      state.surgeryModel = b.getAttribute("data-model");
-      renderFix();
-    });
 
     // Scroll progress
     var bar = $("#progress-bar");
