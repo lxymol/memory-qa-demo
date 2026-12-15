@@ -1,763 +1,597 @@
-/* Memory Handoff Paradox — interactive explainer.
- * Pure static, no network requests. All numbers are rounded display values
- * from controlled evaluations (see README). Kyoto trip = original synthetic example. */
+/* Beyond Retrieval · Evidence Handoff — interactive research-problem explainer.
+ * Pure static: no network requests, no external fonts or scripts.
+ * All numbers are rounded display values from controlled evaluations (see README).
+ * The Kyoto trip is an original synthetic example. */
 (function () {
   "use strict";
 
+  var Hb = "H<sub>batch</sub>";
+  var Hs = "H<sub>serial</sub>";
+  var Tt = "T<sub>tool</sub>";
+
   /* ------------------------------------------------------------------ *
-   * 1. Bilingual copy
+   * 1. Static bilingual copy (keys used by [data-i18n])
    * ------------------------------------------------------------------ */
-  var CONTENT = {
+  var COPY = {
     zh: {
-      docTitle: "记忆交接悖论 · 2 分钟互动演示",
-      skip: "跳到第一幕",
-      brand: "记忆交接悖论",
-      nav1: "① 交接悖论",
-      nav2: "② 真实赛跑",
-      nav3: "③ 如何破局",
+      docTitle: "超越检索 · 证据交接",
+      docDesc: "检索决定智能体看到什么，证据交接塑造它下一步做什么。",
+      skip: "跳到正文",
+      brand: "超越检索 · 证据交接",
+      nav1: "研究问题",
+      nav2: "决策层现象",
+      nav3: "执行层代价",
 
-      heroEyebrow: "AI 记忆智能体研究 · 2 分钟互动演示",
-      heroTitle: "检索到了正确记忆，<br class=\"br-wide\">AI 就会好好回答吗？",
-      heroQuote: "一段检索历史既在告诉 AI「<b class=\"ink-emerald\">已经查过什么</b>」，也在悄悄教 AI「<b class=\"ink-terra\">下一步接着怎么查</b>」。",
-      heroSub: "过去大家都在卷「能不能找对记忆」；我们发现，找对之后<b>怎么递给模型</b>，同样会彻底改写 AI 的决策和开销。",
-      pipe1: "存入记忆",
-      pipe2: "检索证据",
-      pipe3: "交给模型",
-      pipeFocus: "本研究核心",
-      pipe4: "回答用户",
-      legendPlain: "纯文本 / 回执",
-      legendSerial: "逐条工具历史",
-      heroCta: "动手试试看 ↓",
+      eyebrow: "记忆智能体研究问题概述 · ACL Research Overview",
+      title: "检索决定智能体<span class=\"nw\">「看到什么」</span>，<br class=\"br-wide\">证据交接塑造它<span class=\"nw\">「下一步做什么」</span>",
+      statement: "现有研究大多关注如何检索出正确记忆；我们隔离出一个被忽视的核心变量——当初始检索证据 <i>E</i> 完全固定、工具历史 100% 忠实无篡改时，仅改变<b>证据交接协议 <i>h</i></b>（纯文本、显式回执或原生工具历史），会系统性改写模型的后续工具决策与多轮执行开销。",
 
-      a1Kicker: "第一幕 · 问题是什么",
-      a1Heading: "一字不差的记忆，换种递法，AI 判若两人",
-      a1Lead: "假设你让 AI 助手查看下周的京都参会行程，记忆库已经找齐了全部 3 条信息。<br>点击下方三种递交方式，看看 AI 的反应如何剧变：",
-      pgQuestion: "🙋 用户提问：「我下周去京都开会，订的酒店离会场有多远？含不含早餐？」",
-      tabPlain: "① 纯文本笔记",
-      tabReceipt: "② 纯文本 + 查完回执",
-      tabSerial: "③ 逐条工具历史",
-      badgeBest: "推荐",
-      badgeDefault: "常见默认",
-      seesTitle: "AI 看到的输入",
-      lockPill: "🔒 3 条核心证据 100% 相同",
-      doesTitle: "AI 的内心反应与下一步",
-      illustrative: "示意",
-      fact1: "📅 日程：学术会议地点在京都国际会馆（下周三–周五）",
-      fact2: "📧 邮件：已订宝池王子酒店，步行至会馆 3 分钟",
-      fact3: "🧾 订单：房费含免费双人自助早餐（06:30–10:00）",
-      notesLabel: "[参考资料]",
-      questionLine: "用户问题：酒店离会场多远？含早餐吗？",
-      receiptLine: "✓ 已为你检索日历、邮件与订单库（共找到 3 条最新记录）",
-      callWord: "🔧 AI 调用：",
-      returnWord: "↩ 返回：",
-      call1: "search_calendar(\"京都\")",
-      call2: "search_email(\"酒店\")",
-      call3: "read_booking(\"订单\")",
-      sigChecked: "「已经查过了」信号",
-      sigHabit: "「接着调工具」惯性",
-      verdict_plain: "没人告诉它「查过了」，它拿不准。",
-      verdict_receipt: "停止信号清晰，又没有任何调工具的示范。",
-      verdict_serial: "两股信号相撞，一步步调工具的节奏占了上风。",
-      status_plain: "⚠️ 犹豫：常会多搜一遍",
-      status_receipt: "✅ 干脆直接回答",
-      status_serial: "🔄 陷入模仿：继续一步步查",
-      thought_plain: "「这些笔记看着挺全，但不确定有没有漏掉更新的邮件……我先再搜一下吧。」",
-      thought_receipt: "「系统已经帮我查齐了全部来源，直接用现有证据作答！」",
-      thought_serial: "「前面的对话全是一步步调工具的格式……按这个节奏，我应该再单独调一次工具确认！」",
-      actionLabel: "下一步动作",
-      answerLabel: "回答预览",
-      action_plain: "🔍 search_email(\"京都酒店最新确认\")",
-      action_receipt: "「酒店步行 3 分钟即达会场，房费包含免费自助早餐（06:30–10:00）。」",
-      action_serial: "🔍 search_email(\"早餐\") → ⏳ 一次只查一条…",
+      st1: "记忆存储",
+      st1s: "Memory Store",
+      st2: "检索（固定 <i>E</i>）",
+      st2s: "Retrieval · 证据保持不变",
+      st3: "证据交接 <i>h</i>",
+      st3s: "P · P+R · H",
+      stFocus: "研究变量",
+      st4: "动作序列 <i>k</i>₀, <i>k</i>₁, … 与开销",
+      st4s: "Action Sequence &amp; Cost",
 
-      proofTitle: "在真实模型上，这两股力量真的会把同一个 AI 拉向相反方向",
-      flipTitle: "同一个 AI，跨任务彻底反转",
-      flipSub: "把纯文本换成工具历史后，AI 主动调用工具的比例变化",
-      flipLess: "← 更少调用",
-      flipMore: "更多调用 →",
-      taskTool: "多步工具任务",
-      taskChat: "长对话记忆问答",
-      ptsUnit: " 个百分点",
-      flipTake: "同一模型、同一格式切换，因两股力量胜负不同，行为完全反号。",
-      dblTitle: "同一道题，纯靠换包装来回翻转两次",
-      dblSub: "一个开源模型（Ministral-3）· 120 道真实长对话记忆题 · 发起搜索的题数",
-      dblNode1: "纯文本",
-      dblNode2: "纯文本 + 回执",
-      dblNode3: "工具历史",
-      dblArrow1: "加一行回执",
-      dblArrow2: "换成工具历史",
-      dblUnit: "题发起搜索",
-      dblUnit3: "题又去搜索！",
-      dblPill: "✨ 38 道完全相同的题目，经历了「搜 → 直接答 → 又去搜」双翻转",
+      insTitle: "证据交接检查器 · Evidence Handoff Inspector",
+      insNote: "证据 <i>E</i> 固定，只切换交接协议 <i>h</i>：",
+      insSegAria: "交接协议",
+      modeP: "纯文本 (P)",
+      modePsub: "Plain Text",
+      modePR: "纯文本 + 完成回执 (P+R)",
+      modePRsub: "Plain Text + Receipt",
+      modeH: "原生工具历史 (H)",
+      modeHsub: "Native Tool History",
+      inputTitle: "输入上下文 · Input Context",
+      inputPill: "证据 E 100% 相同",
+      cueTitle: "竞争线索与策略预测",
+      schematic: "机制示意 · Schematic",
 
-      a2Kicker: "第二幕 · 为什么重要（最反直觉的发现）",
-      a2Heading: "准确率完全一样，为什么多跑了近 2 倍轮次？",
-      a2Lead: "我们在旗舰商业模型（Gemini）上测试了 83 道真实多步工具任务。<br>点击下方按钮，看两种交接方式的真实执行赛跑：",
-      racePlay: "▶ 播放真实赛跑动画",
-      raceReplay: "↻ 重新赛跑",
-      raceRunning: "⏳ 赛跑中…",
-      raceLegend: "每个方块 = 一轮对话 · 🔍 = 一次工具调用（示意，终点数字为 83 题实测平均）",
-      lane_plain: "纯文本交接",
-      lane_serial: "逐条工具历史（最常见默认日志）",
-      ctx_plain: "背景：直接贴纯文本",
-      ctx_serial: "历史：[🔍] [🔍] [🔍] [🔍] [🔍] ← 5 次拆成 5 轮",
-      mRounds: "轮次",
-      mCost: "阅读开销",
-      mAcc: "正确率",
-      tokensNote: "≈ {k} 词元 / 题",
-      blockDone: "✅ 完成作答",
-      blockDoneSerial: "✅ 作答 · ⚠️ 5 题超时",
-      laneFinished: "🏁 已完成",
-      laneStill: "⏳ 还在一条条查…",
-      laneWaiting: "等待发令",
-      timeouts0: "0 题超时",
-      timeouts5: "5 题耗尽轮次上限",
-      roundsSuffix: " 轮",
-      nearly2x: "近 2×",
+      decTitle: "现象一（决策层）：<span class=\"nw\">同一份证据，</span><span class=\"nw\">改变模型「要不要继续搜索」</span>",
+      figA: "图 A",
+      figATitle: "跨任务符号反转（P → H）",
+      figASub: "工具调用率变化，百分点（pp）",
+      figACap: "同一模型、同一 P → H 切换，符号随任务相反：取决于哪种竞争线索占主导。",
+      figB: "图 B",
+      figBTitle: "同题双重翻转（P → P+R → H）",
+      figBSub: "Ministral-3 · <span class=\"nw\">n = 120</span> · 发起工具调用的题数",
+      figBStrip: "<b class=\"nw\">38 / 120</b> 道完全相同的题目依次翻转：<span class=\"nw trace\"><em class=\"t-call\">调用</em> → <em class=\"t-ans\">回答</em> → <em class=\"t-call\">调用</em></span>",
+      figBCap: "闭环执行中，P+R 将在线搜索次数从 <span class=\"nw\">129 降至 14</span>（<span class=\"nw\">−89%</span>），得分 <span class=\"nw\">77 → 80 / 120</span>。",
 
-      twistTitle: "🤯 最反直觉的地方：不是「查得更多」，而是「不敢一起查」！",
-      twistLeftLabel: "纯文本交接",
-      twistLeftCalls: "平均 <b>6.3</b> 次调用",
-      twistLeftRounds: "→ 仅用 <b>3.0</b> 轮",
-      twistRightLabel: "逐条工具历史",
-      twistRightCalls: "平均 <b>6.4</b> 次调用（几乎一样！）",
-      twistRightRounds: "→ 却拖了 <b>5.8</b> 轮",
-      twistWhy: "调用次数几乎一模一样，但逐条历史把模型「教」成每轮只敢查 1.3 次（纯文本下原本每轮能并行查 3.2 次）。轮次一多，越来越长的对话就要反复重读——阅读量约 1.8 倍，正确率却一分未涨。",
+      exeTitle: "现象二（执行层）：<span class=\"nw\">同一组操作，</span><span class=\"nw\">改变模型「如何组织多轮调用」</span>",
+      exeLead: "在真实 20 轮商业前沿评测（<span class=\"nw\">n = 83</span>，相同 5 次只读预取）中，把工具历史从分组改为逐条拆散，会打断模型的并行批量调用，拉爆交互轮次与阅读开销：",
+      lgP: "纯文本 (P)",
+      lgHb: "分组历史 (" + Hb + ")",
+      lgHs: "逐条历史 (" + Hs + ")",
+      formulaDef: Tt + "：工具轮次 · C：总调用数 · B：被同轮并行吸收的调用数",
 
-      a3Kicker: "第三幕 · 如何解决",
-      a3Heading: "不用重训模型，加一行「已查回执」就能破局",
-      a3Lead: "既然病根在「递交格式」而不是「模型太笨」，只需在纯文本证据前附上一行简短回执，就能大幅压低多余重搜：",
-      fixATitle: "加一行查完回执，多余重搜直降 89%",
-      fixASub: "一个开源模型（Ministral-3）· 120 道真实长对话记忆题",
-      fixARow1: "仅给纯文本",
-      fixARow2: "纯文本 + 一行「已查回执」",
-      fixASearches: "次多余检索",
-      fixAScore: "答题得分",
-      fixAEqual: "与直接禁用工具时的 80 / 120 持平",
-      fixAZero: "0 次强行中断",
-      fixANote: "注：这是一项零训练的协议设计原则——对会读文本回执的模型效果极佳，但不同模型敏感度不同，跨模型普遍泛化仍需结合具体场景验证。",
-
-      tkLabel: "一句话核心启示",
-      tkQuote: "把「已经查过什么」的记录，和「怎样一步步调用工具」的示范彻底分开。",
-      pr1Title: "优先用纯文本交接证据",
-      pr1Body: "查完后直接整理成清晰文本交给模型，比塞入冗长的逐条工具日志更快、更省钱，也不会把模型带偏成逐条慢查。",
-      pr2Title: "附带一行「已查完」回执",
-      pr2Body: "明确告知模型检索已完成、查过哪些来源，可把多余重复搜索大幅压低，同时不给任何工具语法示范。",
-      footNote: "数据说明：页内实验数字均源自真实可控评测（涵盖旗舰商业与主流开源模型）；「京都参会」为原创教学情景。纯静态页面，离线可用。",
-      backTop: "↑ 回到开头"
+      tkLabel: "核心原则 · 证据记录与动作示范解耦",
+      tkQuote: "保留<span class=\"nw\">「已检索证据与完成记录」</span>，同时主动控制向模型展示的<span class=\"nw\">「工具调用示范形式」</span>。",
+      tk1: "<b>纯文本（P / P+R）</b>：在允许纯文本交接时使用，去除原生工具语法的动作示范。",
+      tk2: "<b>依赖有效的分组历史（" + Hb + "）</b>：在必须保留原生工具角色时使用，无需重训即可打破逐条单调用的续写惯性。",
+      footNote: "所有数值为受控评测的四舍五入展示值；pp = 百分点。机制面板为示意图。京都参会情景为原创合成示例。",
+      backTop: "↑ 回到顶部"
     },
-
     en: {
-      docTitle: "Memory Handoff Paradox · 2-Min Interactive Demo",
-      skip: "Skip to Act 1",
-      brand: "Memory Handoff Paradox",
-      nav1: "1. The Paradox",
-      nav2: "2. Live Race",
-      nav3: "3. How to Fix It",
+      docTitle: "Beyond Retrieval · Evidence Handoff",
+      docDesc: "Retrieval determines what an agent sees. Evidence handoff shapes what it does next.",
+      skip: "Skip to content",
+      brand: "Beyond Retrieval · Evidence Handoff",
+      nav1: "Problem",
+      nav2: "Decision Flip",
+      nav3: "Execution Cost",
 
-      heroEyebrow: "AI Memory Agent Research · 2-Min Interactive Demo",
-      heroTitle: "The AI Found the Right Memory.<br class=\"br-wide\"> Why Does It Still Misbehave?",
-      heroQuote: "A retrieval history tells an AI <b class=\"ink-emerald\">what it has already done</b> — and quietly teaches it <b class=\"ink-terra\">what to do next</b>.",
-      heroSub: "Most work focuses on finding the right memory. We show that <b>how you hand it to the model</b> can flip its decisions and nearly double its cost.",
-      pipe1: "Store Memory",
-      pipe2: "Retrieve Facts",
-      pipe3: "Hand Off to AI",
-      pipeFocus: "Our Focus",
-      pipe4: "Answer User",
-      legendPlain: "Plain text / Receipt",
-      legendSerial: "One-by-one tool history",
-      heroCta: "Try It Yourself ↓",
+      eyebrow: "ACL Research Overview · Memory Agents",
+      title: "Retrieval Determines What an Agent Sees.<br class=\"br-wide\"> Evidence Handoff Shapes What It Does Next.",
+      statement: "While prior work focuses on retrieving the right evidence, we isolate an overlooked variable: holding initial retrieved evidence <i>E</i> fixed and tool history 100% faithful, changing only the <b>evidence handoff representation <i>h</i></b> (plain text, explicit receipt, or native tool history) systematically alters subsequent tool decisions and multi-turn execution costs.",
 
-      a1Kicker: "ACT 1 · THE PARADOX",
-      a1Heading: "Identical Memory. Different Packaging. Opposite AI Behavior.",
-      a1Lead: "Suppose you ask an AI assistant about your Kyoto conference trip. The memory system already found all 3 facts.<br>Click the 3 handoff styles below to see how the AI reacts:",
-      pgQuestion: "🙋 User asks: “For my Kyoto conference trip next week, how far is my hotel from the venue, and is breakfast included?”",
-      tabPlain: "1. Plain Notes",
-      tabReceipt: "2. Notes + Receipt",
-      tabSerial: "3. Step-by-Step Tool History",
-      badgeBest: "Best",
-      badgeDefault: "Common Default",
-      seesTitle: "What the AI Sees",
-      lockPill: "🔒 Core 3 Facts 100% Identical",
-      doesTitle: "What the AI Does Next",
-      illustrative: "Illustrative",
-      fact1: "📅 Calendar: Conference at ICC Kyoto (next Wed–Fri)",
-      fact2: "📧 Email: Booked The Prince Kyoto Takaragaike — 3 min walk to venue",
-      fact3: "🧾 Booking: Complimentary breakfast included (06:30–10:00)",
-      notesLabel: "[Reference Notes]",
-      questionLine: "User question: How far is the hotel? Breakfast included?",
-      receiptLine: "✓ Already searched your Calendar, Email & Bookings (3 latest matches found)",
-      callWord: "🔧 AI calls: ",
-      returnWord: "↩ Returns: ",
-      call1: "search_calendar(\"Kyoto\")",
-      call2: "search_email(\"hotel\")",
-      call3: "read_booking(\"order\")",
-      sigChecked: "“Already Checked” Signal",
-      sigHabit: "“Keep Calling Tools” Habit",
-      verdict_plain: "Nobody said the search is done, so it isn't sure.",
-      verdict_receipt: "A clear stop signal — and no tool-calling example to copy.",
-      verdict_serial: "Both cues collide, and the step-by-step rhythm wins.",
-      status_plain: "⚠️ Hesitates: Often Re-Searches",
-      status_receipt: "✅ Answers Immediately",
-      status_serial: "🔄 Imitation Trap: Keeps Calling Step-by-Step",
-      thought_plain: "“These notes look helpful, but I'm not sure if anyone searched newer emails… let me search again.”",
-      thought_receipt: "“Everything has already been searched. I can answer straight away!”",
-      thought_serial: "“The chat so far is a sequence of single tool calls… following this rhythm, let me make one more call!”",
-      actionLabel: "Next action",
-      answerLabel: "Answer preview",
-      action_plain: "🔍 search_email(\"Kyoto hotel latest confirmation\")",
-      action_receipt: "“Your hotel is a 3-minute walk from the venue, and free buffet breakfast (06:30–10:00) is included.”",
-      action_serial: "🔍 search_email(\"breakfast\") → ⏳ one call at a time…",
+      st1: "Memory Store",
+      st1s: "long-term memory",
+      st2: "Retrieval (Fixed <i>E</i>)",
+      st2s: "evidence held constant",
+      st3: "Evidence Handoff <i>h</i>",
+      st3s: "P · P+R · H",
+      stFocus: "Variable under study",
+      st4: "Action Sequence <i>k</i>₀, <i>k</i>₁, … &amp; Cost",
+      st4s: "calls · turns · tokens",
 
-      proofTitle: "On Real Models, These Two Signals Pull the Same AI in Opposite Directions",
-      flipTitle: "Same AI, Opposite Flip Across Tasks",
-      flipSub: "Change in how often the AI calls tools when plain text is swapped for tool history",
-      flipLess: "← fewer calls",
-      flipMore: "more calls →",
-      taskTool: "Multi-step tool tasks",
-      taskChat: "Long-chat memory Q&A",
-      ptsUnit: " pts",
-      flipTake: "Same model, same format switch — opposite directions depending on which signal wins.",
-      dblTitle: "Same Question Flips Twice — Just by Repackaging",
-      dblSub: "One open model (Ministral-3) · 120 real long-chat memory questions · questions where it searched",
-      dblNode1: "Plain Text",
-      dblNode2: "Plain + Receipt",
-      dblNode3: "Tool History",
-      dblArrow1: "+ receipt line",
-      dblArrow2: "→ tool history",
-      dblUnit: "searched",
-      dblUnit3: "search again!",
-      dblPill: "✨ 38 identical questions flipped Search → Answer → Search again",
+      insTitle: "Evidence Handoff Inspector",
+      insNote: "Evidence <i>E</i> is fixed; only the handoff representation <i>h</i> changes:",
+      insSegAria: "Handoff representation",
+      modeP: "Plain Text (P)",
+      modePsub: "",
+      modePR: "Plain Text + Receipt (P+R)",
+      modePRsub: "",
+      modeH: "Native Tool History (H)",
+      modeHsub: "",
+      inputTitle: "Input Context",
+      inputPill: "Fixed Evidence E = 100% Identical",
+      cueTitle: "Competing Cues &amp; Resulting Policy",
+      schematic: "Schematic",
 
-      a2Kicker: "ACT 2 · THE COUNTER-INTUITIVE DISCOVERY",
-      a2Heading: "Exact Same Accuracy. Nearly 2× the Rounds and 1.8× the Cost.",
-      a2Lead: "We tested a flagship Gemini model on 83 real multi-step tasks.<br>Press play to watch how the two handoff formats race side by side:",
-      racePlay: "▶ Play Execution Race",
-      raceReplay: "↻ Replay Race",
-      raceRunning: "⏳ Racing…",
-      raceLegend: "Each block = one round · 🔍 = one tool call (illustrative; finish numbers are measured 83-task averages)",
-      lane_plain: "Plain Text Handoff",
-      lane_serial: "One-by-One Tool History (Default Log Format)",
-      ctx_plain: "Context: Plain text summary",
-      ctx_serial: "History: [🔍] [🔍] [🔍] [🔍] [🔍] ← 5 separate single turns",
-      mRounds: "Rounds",
-      mCost: "Reading cost",
-      mAcc: "Accuracy",
-      tokensNote: "≈ {k} tokens / task",
-      blockDone: "✅ Answer",
-      blockDoneSerial: "✅ Answer · ⚠️ 5 timeouts",
-      laneFinished: "🏁 Done",
-      laneStill: "⏳ Still one at a time…",
-      laneWaiting: "On the start line",
-      timeouts0: "0 timeouts",
-      timeouts5: "5 tasks hit the round limit",
-      roundsSuffix: " rounds",
-      nearly2x: "~2×",
+      decTitle: "Phenomenon 1 (Decision Level): Changing Whether the Agent Calls Tools",
+      figA: "Fig. A",
+      figATitle: "Cross-Protocol Sign Reversal (P → H)",
+      figASub: "Change in tool-call rate, percentage points (pp)",
+      figACap: "Same model, same P → H switch, opposite signs depending on which competing cue dominates.",
+      figB: "Fig. B",
+      figBTitle: "Same-Question Double-Flip (P → P+R → H)",
+      figBSub: "Ministral-3 · <span class=\"nw\">n = 120</span> · questions answered with a tool call",
+      figBStrip: "<b class=\"nw\">38 / 120</b> identical questions flip <span class=\"nw trace\"><em class=\"t-call\">Call</em> → <em class=\"t-ans\">Answer</em> → <em class=\"t-call\">Call</em></span>",
+      figBCap: "In closed-loop execution, P+R reduces online searches <span class=\"nw\">129 → 14</span> (<span class=\"nw\">−89%</span>), score <span class=\"nw\">77 → 80 / 120</span>.",
 
-      twistTitle: "🤯 The Twist: It Didn't Make More Calls — It Stopped Batching Them!",
-      twistLeftLabel: "Plain text handoff",
-      twistLeftCalls: "<b>6.3</b> calls on average",
-      twistLeftRounds: "→ just <b>3.0</b> rounds",
-      twistRightLabel: "One-by-one tool history",
-      twistRightCalls: "<b>6.4</b> calls (nearly identical!)",
-      twistRightRounds: "→ yet <b>5.8</b> rounds",
-      twistWhy: "Total calls barely changed, yet one-by-one turns taught the model to call ~1.3 tools per round instead of ~3.2 under plain text. More rounds mean re-reading a growing chat each time — ~1.8× the reading for zero accuracy gain.",
+      exeTitle: "Phenomenon 2 (Execution Level): Changing How Calls Are Grouped Across Turns",
+      exeLead: "In 20-turn live commercial evaluations (<span class=\"nw\">n = 83</span>, identical 5 read-only prefetch operations), serializing native tool history collapses parallel batching and inflates turns and prompt tokens:",
+      lgP: "Plain Text (P)",
+      lgHb: "Grouped History (" + Hb + ")",
+      lgHs: "Serialized History (" + Hs + ")",
+      formulaDef: Tt + ": tool turns · C: total calls · B: calls absorbed by same-turn batching",
 
-      a3Kicker: "ACT 3 · HOW TO FIX IT",
-      a3Heading: "No Retraining Needed. One Line of Clean Handoff Solves It.",
-      a3Lead: "Since the bottleneck lies in how memory is handed over, adding a single plain-text receipt line cuts wasted re-fetching dramatically:",
-      fixATitle: "One Receipt Line Cuts Redundant Searches by 89%",
-      fixASub: "One open model (Ministral-3) · 120 real long-chat memory questions",
-      fixARow1: "Plain text only",
-      fixARow2: "Plain text + 1-line receipt",
-      fixASearches: "extra searches",
-      fixAScore: "Score",
-      fixAEqual: "matches the 80 / 120 with tools switched off",
-      fixAZero: "0 forced cut-offs",
-      fixANote: "Note: A promising training-free design principle — highly effective on models that heed textual receipts, though sensitivity varies across model families.",
-
-      tkLabel: "ONE-LINE TAKEAWAY",
-      tkQuote: "Separate the record of what was searched from the demonstration of how to search.",
-      pr1Title: "Prefer Plain-Text Evidence Handoff",
-      pr1Body: "Hand over retrieved facts as clean text instead of verbose tool logs — faster, cheaper, and without nudging the model into slow one-by-one calls.",
-      pr2Title: "Include a 1-Line “Already Checked” Receipt",
-      pr2Body: "Tell the model what was already searched so it stops redundant re-fetching — without demonstrating tool syntax.",
-      footNote: "Note: All reported measurements come from controlled evaluations across commercial and open-weight models; the Kyoto trip scenario is an original synthetic illustration. Pure static site, works offline.",
+      tkLabel: "Core Principle · Evidence–Demonstration Decoupling",
+      tkQuote: "Preserve retrieved evidence and completion records while explicitly controlling how prior tool use is demonstrated to the model.",
+      tk1: "<b>Plain Text (P / P+R)</b> where plain text is permitted: removes the native tool-syntax demonstration.",
+      tk2: "<b>Dependency-Valid Grouped History (" + Hb + ")</b> where native tool roles are required: breaks serialized single-call priming without retraining.",
+      footNote: "All numbers are rounded display values from controlled evaluations; pp = percentage points. The mechanism panel is schematic. The Kyoto trip is an original synthetic example.",
       backTop: "↑ Back to top"
     }
   };
 
   /* ------------------------------------------------------------------ *
-   * 2. Verified display constants (rounded)
+   * 2. Widget 1 content: synthetic Kyoto handoff example
    * ------------------------------------------------------------------ */
-  var SIGNALS = {
-    plain:   { checked: 20, habit: 55, tone: "amber" },
-    receipt: { checked: 92, habit: 8,  tone: "emerald" },
-    serial:  { checked: 45, habit: 90, tone: "terra" }
+  var KYOTO = {
+    zh: {
+      question: "我下周去京都开会，订的酒店离会场多远？含早餐吗？",
+      memHeader: "[已检索记忆]",
+      facts: [
+        "日历：ICC Kyoto 会议，周三–周五",
+        "邮件：The Prince Kyoto Takaragaike，步行 3 分钟",
+        "预订：含免费早餐，06:30–10:00"
+      ],
+      queries: ["\"京都 会议\"", "\"酒店 预订\"", "\"早餐\""],
+      receipt: "检索回执：已针对本问题执行 memory_search，3 条结果如下。"
+    },
+    en: {
+      question: "I'm attending a conference in Kyoto next week. How far is my hotel from the venue, and is breakfast included?",
+      memHeader: "[Retrieved memories]",
+      facts: [
+        "Calendar: ICC Kyoto, Wed–Fri",
+        "Email: The Prince Kyoto Takaragaike, 3-min walk",
+        "Booking: Complimentary breakfast, 06:30–10:00"
+      ],
+      queries: ["\"Kyoto conference\"", "\"hotel booking\"", "\"breakfast\""],
+      receipt: "Retrieval receipt: memory_search has already been executed for this request; 3 results below."
+    }
+  };
+
+  // Schematic cue strengths (0–100) and qualitative level labels.
+  var CUES = {
+    P:  { sup: 22, pri: 10, supL: { zh: "弱 · 隐含", en: "weak · implicit" }, priL: { zh: "低", en: "low" } },
+    PR: { sup: 92, pri: 10, supL: { zh: "强 · 显式", en: "strong · explicit" }, priL: { zh: "低", en: "low" } },
+    H:  { sup: 74, pri: 86, supL: { zh: "较强 · 隐含", en: "moderate · implicit" }, priL: { zh: "强", en: "strong" } }
+  };
+
+  var CUE_LABELS = {
+    zh: {
+      sup: "Receipt Suppression", supSub: "回执抑制：已检索完成",
+      pri: "Continuation Priming", priSub: "动作续写：模仿工具调用",
+      policyLabel: "预测策略 · 首个动作 <i>k</i>₀"
+    },
+    en: {
+      sup: "Receipt Suppression", supSub: "signal that retrieval is complete",
+      pri: "Continuation Priming", priSub: "pull to imitate prior tool calls",
+      policyLabel: "Predicted policy · first action <i>k</i>₀"
+    }
+  };
+
+  var POLICY = {
+    P: {
+      tone: "amber",
+      zh: {
+        k0: "memory_search(…) · 冗余重搜",
+        head: "完成状态不明确 → 常触发冗余重搜",
+        body: "证据已在上下文中，但没有任何记录表明检索已完成；模型常在回答前再次发起检索。"
+      },
+      en: {
+        k0: "memory_search(…) · redundant re-search",
+        head: "Ambiguous completion state → often triggers redundant re-search",
+        body: "The evidence is present, but nothing records that retrieval has finished; the model frequently issues another search before answering."
+      }
+    },
+    PR: {
+      tone: "emerald",
+      zh: {
+        k0: "answer · 步行 3 分钟；含早餐 06:30–10:00",
+        head: "显式完成记录，且无工具调用语法 → 直接基于证据回答",
+        body: "回执明确告知检索已完成，同时不提供任何可模仿的调用示范；抑制线索占主导。"
+      },
+      en: {
+        k0: "answer · 3-min walk; breakfast 06:30–10:00",
+        head: "Explicit completion record without tool-call syntax → direct grounded answer",
+        body: "The receipt states that retrieval is complete while offering no call pattern to imitate; the suppression cue dominates."
+      }
+    },
+    H: {
+      tone: "terra",
+      zh: {
+        k0: "任务相关：answer 或 tool_call",
+        head: "完成记录与逐条调用示范纠缠 → 竞争线索使行为随任务反转",
+        body: "工具结果暗示检索已完成，但「调用 → 结果」的序列本身就是一段动作示范：哪种线索占主导取决于任务，效应符号随之反转，并诱导模型以「每轮单次调用」的方式续写。"
+      },
+      en: {
+        k0: "task-dependent: answer or tool_call",
+        head: "Completion record entangled with a serialized tool-call demonstration → competing cues",
+        body: "Tool results imply that retrieval is complete, yet the call → result sequence is itself a demonstration. Which cue dominates is task-dependent, so the effect reverses sign across tasks and primes single-call-per-turn continuation."
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * 3. Figure data (rounded display values)
+   * ------------------------------------------------------------------ */
+  var SIGN = [
+    { model: "Mistral-Nemo", rows: [{ k: "tool", v: 72 }, { k: "chat", v: -33 }] },
+    { model: "xLAM-2", rows: [{ k: "tool", v: 65 }, { k: "chat", v: -41 }] }
+  ];
+  var SIGN_MAX = 100;
+  var SIGN_LABELS = {
+    zh: { tool: "多步工具任务", chat: "长对话问答", neg: "← H 下更少调用", pos: "H 下更多调用 →" },
+    en: { tool: "Multi-step Tool Tasks", chat: "Long-Chat QA", neg: "← fewer calls under H", pos: "more calls under H →" }
   };
 
   var FLIP = [
-    { model: "Mistral-Nemo", tool: 72, chat: -33 },
-    { model: "xLAM-2",       tool: 65, chat: -41 }
+    { code: "P", v: 95, tone: "emerald-soft" },
+    { code: "P+R", v: 12, tone: "emerald" },
+    { code: "H", v: 60, tone: "terra" }
+  ];
+  var FLIP_N = 120;
+
+  var MODELS = {
+    gemini: {
+      turns: [3.0, 3.2, 5.8], turnsDelta: "+81%",
+      tokens: [15.0, 17.1, 27.7], tokRatio: ["1.0×", "1.1×", "1.8×"],
+      cpt: [3.19, 3.26, 1.33], exh: [0, 0, 5],
+      stats: { dC: "−0.70", dB: "−3.35", after: "91.4%", off: ["69.9%", "69.9%"] },
+      insight: {
+        zh: Hs + " 的总调用数甚至略少于 " + Hb + "（<span class=\"nw\">ΔC = −0.70</span>），却多出 <b class=\"nw\">+2.65</b> 个工具轮（<span class=\"nw\">ΔB = −3.35</span>），其中 <b>91.4%</b> 发生在第&nbsp;0&nbsp;轮之后：开销来自批量调用的丧失，而非多做了工作；OffPASS 不变（<span class=\"nw\">69.9% vs 69.9%</span>）。",
+        en: Hs + " makes slightly <i>fewer</i> total calls than " + Hb + " (<span class=\"nw\">ΔC = −0.70</span>) yet adds <b class=\"nw\">+2.65</b> tool turns (<span class=\"nw\">ΔB = −3.35</span>), with <b>91.4%</b> of the extra tool turns occurring after Turn&nbsp;0: the cost comes from lost batching, not extra work. OffPASS is unchanged (<span class=\"nw\">69.9% vs 69.9%</span>)."
+      }
+    },
+    deepseek: {
+      turns: [2.8, 3.3, 8.0], turnsDelta: "+141%",
+      tokens: [15.2, 18.0, 43.7], tokRatio: ["1.0×", "1.2×", "2.9×"],
+      cpt: [2.11, 1.97, 1.00], exh: [3, 2, 18],
+      stats: { dC: "+2.60", dB: "−2.28", after: "97.8%", off: ["71.1%", "65.1%"] },
+      insight: {
+        zh: Hs + " 既增加调用（<span class=\"nw\">ΔC = +2.60</span>），又使批量调用完全消失（<span class=\"nw\">1.00</span> 次/工具轮，<span class=\"nw\">ΔB = −2.28</span>），新增工具轮中 <b>97.8%</b> 发生在第&nbsp;0&nbsp;轮之后；<b class=\"nw\">18 / 83</b> 个任务耗尽 20 轮上限，OffPASS 由 <span class=\"nw\">71.1% 降至 65.1%</span>。",
+        en: Hs + " combines extra calls (<span class=\"nw\">ΔC = +2.60</span>) with total batching extinction (<span class=\"nw\">1.00</span> calls/turn, <span class=\"nw\">ΔB = −2.28</span>), and <b>97.8%</b> of the extra tool turns occur after Turn&nbsp;0. <b class=\"nw\">18 / 83</b> tasks exhaust the 20-turn cap and OffPASS drops <span class=\"nw\">71.1% → 65.1%</span>."
+      }
+    }
+  };
+
+  var SCALE = { turns: 9, tokens: 48, cpt: 3.6 };
+  var SERIES = [
+    { code: "P", tone: "emerald" },
+    { code: Hb, tone: "indigo" },
+    { code: Hs, tone: "terra" }
   ];
 
-  var DOUBLE = [95, 12, 60]; // of 120
-
-  var LANES = [
-    { id: "plain",  tone: "emerald", beats: [3, 3, "done"],         rounds: "3.0", cost: 1.0, tokens: "15.0k", acc: "70%", timeouts: 0 },
-    { id: "serial", tone: "terra",   beats: [1, 1, 1, 1, 1, "done"], rounds: "5.8", cost: 1.8, tokens: "27.7k", acc: "70%", timeouts: 5 }
-  ];
-  var RACE_BEATS = 6;
-  var BEAT_MS = 700;
-  var COST_SCALE = 2.0; // meter full width = 2.0x
-
-  var RECEIPT_FIX = { before: 129, after: 14, scoreBefore: 77, scoreAfter: 80, total: 120 };
+  var METRIC_LABELS = {
+    zh: {
+      turns: "平均模型轮次（T<sub>model</sub>）",
+      tokens: "每任务累计 Prompt Tokens",
+      cpt: "每工具轮调用数（ΣC / Σ" + Tt + "）· 20 轮耗尽数",
+      vsHb: "vs " + Hb,
+      exh: function (n) { return "耗尽 " + n; },
+      dC: "ΔC（" + Hs + " − " + Hb + "）",
+      dB: "ΔB",
+      after: "新增工具轮发生于第&nbsp;0&nbsp;轮之后",
+      off: "OffPASS（" + Hb + " → " + Hs + "）"
+    },
+    en: {
+      turns: "Mean Model Turns (T<sub>model</sub>)",
+      tokens: "Cumulative Prompt Tokens / Task",
+      cpt: "Calls per Tool Turn (ΣC / Σ" + Tt + ") · 20-Turn Exhaustions",
+      vsHb: "vs " + Hb,
+      exh: function (n) { return n + " exh."; },
+      dC: "ΔC (" + Hs + " − " + Hb + ")",
+      dB: "ΔB",
+      after: "Extra tool turns after Turn&nbsp;0",
+      off: "OffPASS (" + Hb + " → " + Hs + ")"
+    }
+  };
 
   /* ------------------------------------------------------------------ *
-   * 3. State
+   * 4. State
    * ------------------------------------------------------------------ */
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   var state = {
-    lang: "zh",
-    mode: "receipt",
-    raceBeat: reduceMotion ? RACE_BEATS : 0,
-    racing: false,
-    racePlayed: reduceMotion
+    lang: (function () {
+      try {
+        var q = new URLSearchParams(window.location.search).get("lang");
+        return q === "en" ? "en" : "zh";
+      } catch (e) { return "zh"; }
+    })(),
+    mode: "P",
+    model: "gemini"
   };
-  var raceTimer = null;
 
-  function tr(key) {
-    var d = CONTENT[state.lang] || CONTENT.zh;
-    return d[key] != null ? d[key] : (CONTENT.zh[key] != null ? CONTENT.zh[key] : key);
-  }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  /* Bars: set data-w, then grow on next frame (or instantly). */
-  function growBars(root) {
-    var bars = $all("[data-w]", root);
-    if (!bars.length) return;
-    var apply = function () {
-      bars.forEach(function (b) {
-        var prop = b.getAttribute("data-prop") || "width";
-        b.style[prop] = b.getAttribute("data-w");
-      });
-    };
-    // Flush layout so the CSS transition starts from the current width, then apply.
-    void root.offsetWidth;
-    apply();
-  }
-  function isRevealed(el) {
-    var host = el.closest("[data-reveal]");
-    return !host || host.classList.contains("is-visible");
-  }
-
   /* ------------------------------------------------------------------ *
-   * 4. Static text
+   * 5. Renderers
    * ------------------------------------------------------------------ */
-  function renderStatic() {
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.title = tr("docTitle");
+  function applyStatic() {
+    var t = COPY[state.lang];
+    document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
+    document.title = t.docTitle;
+    var meta = $("meta[name=description]");
+    if (meta) meta.setAttribute("content", t.docDesc);
     $all("[data-i18n]").forEach(function (el) {
-      el.innerHTML = tr(el.getAttribute("data-i18n"));
+      var k = el.getAttribute("data-i18n");
+      if (Object.prototype.hasOwnProperty.call(t, k)) el.innerHTML = t[k];
     });
+    $all("[data-i18n-aria]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-aria");
+      if (t[k]) el.setAttribute("aria-label", t[k]);
+    });
+    $all(".seg-sub").forEach(function (el) { el.hidden = !el.textContent; });
     $all(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang));
     });
   }
 
-  /* ------------------------------------------------------------------ *
-   * 5. Act 1 — playground
-   * ------------------------------------------------------------------ */
-  function factCard(n) {
-    return '<div class="fact"><span class="fact-n">' + n + "</span>" + esc(tr("fact" + n)) + "</div>";
+  function factLine(text, i) {
+    var m = /^(.*(?:，|, ))([^，,]+)$/.exec(text);
+    var body = m ? esc(m[1]) + "<span class=\"nw\">" + esc(m[2]) + "</span>" : esc(text);
+    return "<span class=\"fact\"><span class=\"fact-tag\">e" + "₁₂₃".charAt(i) + "</span>" + body + "</span>";
   }
 
-  function renderPlayground(animate) {
-    var mode = state.mode;
-    $all("#pg-tabs .tab").forEach(function (b) {
-      var on = b.getAttribute("data-mode") === mode;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-selected", String(on));
-    });
-
+  function renderContext() {
+    var k = KYOTO[state.lang];
     var html = "";
-    if (mode === "serial") {
-      html += '<div class="wrapper wrapper-serial">';
-      for (var i = 1; i <= 3; i++) {
-        html += '<div class="turn">' +
-          '<div class="turn-call"><span class="mono">' + esc(tr("callWord")) + esc(tr("call" + i)) + "</span></div>" +
-          '<div class="turn-ret"><span class="ret-word">' + esc(tr("returnWord")) + "</span>" + factCard(i) + "</div>" +
-          "</div>";
-      }
-      html += "</div>";
-    } else {
-      html += '<div class="wrapper wrapper-' + mode + '">';
-      if (mode === "receipt") {
-        html += '<div class="receipt-line">' + esc(tr("receiptLine")) + "</div>";
-      }
-      html += '<div class="notes"><span class="notes-label mono">' + esc(tr("notesLabel")) + "</span>" +
-        factCard(1) + factCard(2) + factCard(3) + "</div></div>";
-    }
-    html += '<div class="q-line mono">' + esc(tr("questionLine")) + "</div>";
-    var prompt = $("#pg-prompt");
-    prompt.innerHTML = html;
+    var userTurn = "<div class=\"turn turn-user\"><span class=\"role\">user</span><div class=\"turn-body\">" + esc(k.question) + "</div></div>";
 
-    var s = SIGNALS[mode];
-    var sig = $("#pg-signals");
-    sig.innerHTML =
-      '<div class="sig sig-emerald"><div class="sig-top"><span>' + esc(tr("sigChecked")) + '</span><b>' + s.checked + '%</b></div>' +
-      '<div class="sig-track"><span class="sig-fill" style="width:' + (sig.dataset.c || 0) + '%" data-w="' + s.checked + '%"></span></div></div>' +
-      '<div class="sig sig-terra"><div class="sig-top"><span>' + esc(tr("sigHabit")) + '</span><b>' + s.habit + '%</b></div>' +
-      '<div class="sig-track"><span class="sig-fill" style="width:' + (sig.dataset.h || 0) + '%" data-w="' + s.habit + '%"></span></div></div>' +
-      '<p class="verdict verdict-' + s.tone + '">' + esc(tr("verdict_" + mode)) + "</p>";
-    sig.dataset.c = s.checked;
-    sig.dataset.h = s.habit;
-    growBars(sig);
-
-    var isAnswer = mode === "receipt";
-    $("#pg-response").innerHTML =
-      '<div class="bubble bubble-' + s.tone + '">' +
-      '<span class="status status-' + s.tone + '">' + esc(tr("status_" + mode)) + "</span>" +
-      '<p class="thought">' + esc(tr("thought_" + mode)) + "</p>" +
-      '<div class="next"><span class="next-label">' + esc(tr(isAnswer ? "answerLabel" : "actionLabel")) + "</span>" +
-      '<span class="next-chip ' + (isAnswer ? "chip-answer" : "chip-action mono") + '">' + esc(tr("action_" + mode)) + "</span></div>" +
-      "</div>";
-
-    if (animate && !reduceMotion) {
-      [prompt, $("#pg-response")].forEach(function (el) {
-        el.classList.remove("swap-in");
-        void el.offsetWidth;
-        el.classList.add("swap-in");
+    if (state.mode === "H") {
+      html += userTurn;
+      k.facts.forEach(function (f, i) {
+        html += "<div class=\"turn turn-call\"><span class=\"role\">assistant</span><div class=\"turn-body\"><span class=\"code\">tool_call · memory_search(query=" + esc(k.queries[i]) + ")</span></div></div>";
+        html += "<div class=\"turn turn-tool\"><span class=\"role\">tool</span><div class=\"turn-body\">" + factLine(f, i) + "</div></div>";
       });
+      html += "<div class=\"turn turn-next\"><span class=\"role\">assistant</span><div class=\"turn-body\"><span class=\"caret\" aria-hidden=\"true\"></span></div></div>";
+    } else {
+      var block = "<div class=\"turn turn-sys\"><span class=\"role\">system</span><div class=\"turn-body\">";
+      if (state.mode === "PR") {
+        block += "<div class=\"receipt\"><svg class=\"ico\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"7\" /><path d=\"M4.8 8.3 7 10.4l4.3-4.6\" /></svg><span>" + esc(k.receipt) + "</span></div>";
+      }
+      block += "<span class=\"mem-head\">" + esc(k.memHeader) + "</span>";
+      k.facts.forEach(function (f, i) { block += factLine(f, i); });
+      block += "</div></div>";
+      html += block + userTurn;
+      html += "<div class=\"turn turn-next\"><span class=\"role\">assistant</span><div class=\"turn-body\"><span class=\"caret\" aria-hidden=\"true\"></span></div></div>";
     }
+    var ctx = $("#context");
+    ctx.innerHTML = html;
+    ctx.setAttribute("data-mode", state.mode);
   }
 
-  /* Act 1B */
-  function renderFlip() {
-    var html = '<div class="flip-axis"><span>' + esc(tr("flipLess")) + "</span><span>" + esc(tr("flipMore")) + "</span></div>";
-    FLIP.forEach(function (m) {
-      html += '<div class="flip-model"><span class="flip-name">' + esc(m.model) + "</span>";
-      [["taskTool", m.tool], ["taskChat", m.chat]].forEach(function (r) {
-        var v = r[1], pos = v > 0;
-        var label = (pos ? "+" : "−") + Math.abs(v) + tr("ptsUnit");
-        var w = (Math.abs(v) / 76 * 50).toFixed(1) + "%";
-        html += '<div class="flip-row">' +
-          '<span class="flip-task">' + esc(tr(r[0])) + "</span>" +
-          '<div class="flip-track">' +
-          '<span class="flip-zero"></span>' +
-          '<span class="flip-bar ' + (pos ? "flip-pos" : "flip-neg") + '" data-w="' + w + '"></span>' +
-          '<span class="flip-val ' + (pos ? "val-pos" : "val-neg") + '">' + esc(label) + "</span>" +
+  function renderCues() {
+    var c = CUES[state.mode];
+    var L = CUE_LABELS[state.lang];
+    var row = function (name, sub, val, level, tone) {
+      return "<div class=\"cue\">" +
+        "<div class=\"cue-label\"><span class=\"cue-name\">" + name + "</span><span class=\"cue-sub\">" + sub + "</span></div>" +
+        "<div class=\"cue-meter\"><div class=\"track\"><span class=\"fill fill-" + tone + "\" style=\"width:" + val + "%\"></span></div>" +
+        "<span class=\"cue-level\">" + level + "</span></div></div>";
+    };
+    $("#cues").innerHTML =
+      row(L.sup, L.supSub, c.sup, c.supL[state.lang], "emerald") +
+      row(L.pri, L.priSub, c.pri, c.priL[state.lang], "terra");
+
+    var p = POLICY[state.mode];
+    var pc = p[state.lang];
+    var pol = $("#policy");
+    pol.className = "policy policy-" + p.tone;
+    pol.innerHTML =
+      "<p class=\"policy-label\">" + L.policyLabel + "</p>" +
+      "<p class=\"policy-k0\"><span class=\"k0-mark\" aria-hidden=\"true\"></span><span class=\"code\">" + esc(pc.k0) + "</span></p>" +
+      "<p class=\"policy-head\">" + esc(pc.head) + "</p>" +
+      "<p class=\"policy-body\">" + esc(pc.body) + "</p>";
+  }
+
+  function renderModeSeg() {
+    $all("#mode-seg .seg-btn").forEach(function (b) {
+      var on = b.getAttribute("data-mode") === state.mode;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function renderSignChart() {
+    var L = SIGN_LABELS[state.lang];
+    var html = "<div class=\"div-axis-top\"><span>" + L.neg + "</span><span>" + L.pos + "</span></div>";
+    SIGN.forEach(function (g) {
+      html += "<div class=\"div-group\"><p class=\"div-model\">" + g.model + "</p>";
+      g.rows.forEach(function (r) {
+        var w = Math.abs(r.v) / SIGN_MAX * 50;
+        var pos = r.v > 0;
+        var val = (pos ? "+" : "−") + Math.abs(r.v);
+        html += "<div class=\"div-row\">" +
+          "<span class=\"div-label\">" + L[r.k] + "</span>" +
+          "<div class=\"div-track\"><span class=\"div-zero\"></span>" +
+          "<span class=\"div-bar " + (pos ? "is-pos" : "is-neg") + "\" style=\"" + (pos ? "left:50%;" : "right:50%;") + "width:" + w + "%\"></span>" +
+          "<span class=\"div-val " + (pos ? "is-pos" : "is-neg") + "\" style=\"" + (pos ? "left:" + (50 + w) + "%" : "right:" + (50 + w) + "%") + "\">" + val + "</span>" +
           "</div></div>";
       });
       html += "</div>";
     });
-    var el = $("#flip");
-    el.innerHTML = html;
-    if (isRevealed(el)) growBars(el);
+    html += "<div class=\"div-axis\"><span>−100</span><span>0 pp</span><span>+100</span></div>";
+    $("#div-chart").innerHTML = html;
   }
 
-  function renderDouble() {
-    var nodes = [
-      { key: "dblNode1", v: DOUBLE[0], tone: "amber", unit: "dblUnit" },
-      { key: "dblNode2", v: DOUBLE[1], tone: "emerald", unit: "dblUnit" },
-      { key: "dblNode3", v: DOUBLE[2], tone: "terra", unit: "dblUnit3" }
-    ];
-    var arrows = ["dblArrow1", "dblArrow2"];
+  function renderFlipChart() {
+    var html = "<div class=\"flip-cols\">";
+    FLIP.forEach(function (f, i) {
+      if (i > 0) html += "<span class=\"flip-arrow\" aria-hidden=\"true\">→</span>";
+      html += "<div class=\"flip-col\">" +
+        "<span class=\"flip-val\"><b>" + f.v + "</b><small>/" + FLIP_N + "</small></span>" +
+        "<div class=\"flip-bar-wrap\"><span class=\"flip-bar tone-" + f.tone + "\" style=\"height:" + (f.v / FLIP_N * 100) + "%\"></span></div>" +
+        "<span class=\"flip-code\">" + f.code + "</span></div>";
+    });
+    html += "</div>";
+    $("#flip-chart").innerHTML = html;
+  }
+
+  var metricsBuilt = false;
+  function buildMetrics() {
     var html = "";
-    nodes.forEach(function (n, i) {
-      html += '<div class="dbl-node node-' + n.tone + '" style="--d:' + (i * 0.35) + 's">' +
-        '<span class="dbl-label">' + esc(tr(n.key)) + "</span>" +
-        '<span class="dbl-num"><b>' + n.v + "</b><small> / 120</small></span>" +
-        '<span class="dbl-gauge"><span data-w="' + (n.v / 120 * 100).toFixed(1) + '%"></span></span>' +
-        '<span class="dbl-unit">' + esc(tr(n.unit)) + "</span></div>";
-      if (i < arrows.length) {
-        html += '<div class="dbl-arrow" style="--d:' + (i * 0.35 + 0.18) + 's"><span>' + esc(tr(arrows[i])) + '</span><i aria-hidden="true">→</i></div>';
+    ["turns", "tokens", "cpt"].forEach(function (m) {
+      html += "<div class=\"metric\" data-metric=\"" + m + "\"><p class=\"metric-title\" data-mt=\"" + m + "\"></p>";
+      SERIES.forEach(function (s, i) {
+        html += "<div class=\"bar-row\">" +
+          "<span class=\"bar-code\">" + s.code + "</span>" +
+          "<div class=\"track\"><span class=\"fill fill-" + s.tone + "\" data-i=\"" + i + "\"></span></div>" +
+          "<span class=\"bar-val\" data-i=\"" + i + "\"></span></div>";
+      });
+      html += "</div>";
+    });
+    $("#metrics").innerHTML = html;
+    metricsBuilt = true;
+  }
+
+  function renderMetrics() {
+    if (!metricsBuilt) buildMetrics();
+    var d = MODELS[state.model];
+    var L = METRIC_LABELS[state.lang];
+    $all("#metrics .metric").forEach(function (el) {
+      var m = el.getAttribute("data-metric");
+      $(".metric-title", el).innerHTML = L[m];
+      var fills = $all(".fill", el);
+      var vals = $all(".bar-val", el);
+      for (var i = 0; i < 3; i++) {
+        var v = d[m][i];
+        fills[i].style.width = Math.min(100, v / SCALE[m] * 100) + "%";
+        var txt;
+        if (m === "turns") {
+          txt = "<b>" + v.toFixed(1) + "</b>" + (i === 2 ? "<em class=\"delta\">" + d.turnsDelta + " " + L.vsHb + "</em>" : "");
+        } else if (m === "tokens") {
+          txt = "<b>" + v.toFixed(1) + "k</b><small>" + d.tokRatio[i] + "</small>";
+        } else {
+          txt = "<b>" + v.toFixed(2) + "</b><small>" + L.exh(d.exh[i]) + "</small>";
+        }
+        vals[i].innerHTML = txt;
       }
     });
-    var el = $("#dbl");
-    el.innerHTML = html;
-    if (isRevealed(el)) growBars(el);
-  }
 
-  /* ------------------------------------------------------------------ *
-   * 6. Act 2 — execution race
-   * ------------------------------------------------------------------ */
-  function shownBlocks(lane, beat) { return Math.min(beat, lane.beats.length); }
-
-  function blockHTML(lane, idx, pop) {
-    var b = lane.beats[idx];
-    var cls = "rblock rb-" + lane.tone + (pop ? " pop" : "");
-    if (b === "done") {
-      var txt = lane.timeouts ? tr("blockDoneSerial") : tr("blockDone");
-      return '<span class="' + cls + ' rb-done"><i class="rb-n">' + (idx + 1) + "</i>" + esc(txt) + "</span>";
-    }
-    var icons = "";
-    for (var k = 0; k < b; k++) icons += '<i class="call">🔍</i>';
-    return '<span class="' + cls + '"><i class="rb-n">' + (idx + 1) + "</i>" + icons + "</span>";
-  }
-
-  function laneStatus(lane, beat) {
-    var n = shownBlocks(lane, beat);
-    if (n === 0) return { cls: "st-wait", text: tr("laneWaiting") };
-    if (n >= lane.beats.length) return { cls: "st-done", text: tr("laneFinished") };
-    var othersDone = LANES.some(function (l) { return l !== lane && shownBlocks(l, beat) >= l.beats.length; });
-    if (othersDone) return { cls: "st-still", text: tr("laneStill") };
-    return { cls: "st-run", text: "…" };
-  }
-
-  function buildLanes() {
-    var html = "";
-    LANES.forEach(function (lane) {
-      html += '<div class="lane lane-' + lane.tone + '" data-lane="' + lane.id + '">' +
-        '<div class="lane-head">' +
-          '<span class="lane-name">' + esc(tr("lane_" + lane.id)) + "</span>" +
-          '<span class="lane-ctx mono">' + esc(tr("ctx_" + lane.id)) + "</span>" +
-          '<span class="lane-status"></span>' +
-        "</div>" +
-        '<div class="lane-body">' +
-          '<div class="lane-track"><div class="blocks"></div></div>' +
-          '<div class="lane-metrics">' +
-            '<div class="metric m-rounds"><span class="m-label">' + esc(tr("mRounds")) + '</span><b class="m-val mono"></b></div>' +
-            '<div class="metric m-cost"><span class="m-label">' + esc(tr("mCost")) + '</span><b class="m-val mono"></b>' +
-              '<span class="meter"><span class="meter-fill"></span></span>' +
-              '<small class="m-note">' + esc(tr("tokensNote").replace("{k}", lane.tokens)) + "</small></div>" +
-            '<div class="metric m-acc"><span class="m-label">' + esc(tr("mAcc")) + '</span><b class="m-val mono"></b>' +
-              '<small class="m-note m-to"></small></div>' +
-          "</div>" +
-        "</div></div>";
-    });
-    $("#lanes").innerHTML = html;
-    updateRace(false);
-  }
-
-  function updateRace(popNew) {
-    var beat = state.raceBeat;
-    LANES.forEach(function (lane) {
-      var root = $('[data-lane="' + lane.id + '"]');
-      if (!root) return;
-      var blocks = $(".blocks", root);
-      var n = shownBlocks(lane, beat);
-      var have = blocks.children.length;
-      if (have > n) { blocks.innerHTML = ""; have = 0; }
-      for (var i = have; i < n; i++) blocks.insertAdjacentHTML("beforeend", blockHTML(lane, i, popNew && !reduceMotion));
-
-      var finished = n >= lane.beats.length;
-      var frac = n / lane.beats.length;
-      root.classList.toggle("is-finished", finished);
-      root.classList.toggle("is-still", !finished && n > 0 && LANES.some(function (l) { return shownBlocks(l, beat) >= l.beats.length; }));
-
-      var st = laneStatus(lane, beat);
-      var stEl = $(".lane-status", root);
-      stEl.className = "lane-status " + st.cls;
-      stEl.textContent = st.text;
-
-      var rv = $(".m-rounds .m-val", root);
-      if (finished) {
-        rv.innerHTML = esc(lane.rounds) + '<small class="unit">' + esc(tr("roundsSuffix")) + "</small>" +
-          (lane.id === "serial" ? '<em class="x2">' + esc(tr("nearly2x")) + "</em>" : "");
-      } else {
-        rv.innerHTML = n === 0 ? "—" : n + '<small class="unit">' + esc(tr("roundsSuffix")) + "</small>";
-      }
-      var costNow = lane.cost * frac;
-      $(".m-cost .m-val", root).textContent = n === 0 ? "—" : (finished ? lane.cost.toFixed(1) : costNow.toFixed(1)) + "×";
-      $(".meter-fill", root).style.width = (costNow / COST_SCALE * 100).toFixed(1) + "%";
-      $(".m-acc .m-val", root).textContent = finished ? lane.acc : "—";
-      $(".m-to", root).textContent = finished ? tr(lane.timeouts ? "timeouts5" : "timeouts0") : "";
-    });
-
-    var btn = $("#race-play");
-    btn.textContent = state.racing ? tr("raceRunning") : (state.racePlayed || state.raceBeat > 0 ? tr("raceReplay") : tr("racePlay"));
-    btn.disabled = state.racing;
-    $("#race").classList.toggle("is-done", state.raceBeat >= RACE_BEATS);
-    $("#twist").classList.toggle("is-lit", state.raceBeat >= RACE_BEATS);
-  }
-
-  function playRace() {
-    if (raceTimer) clearInterval(raceTimer);
-    state.raceBeat = 0;
-    state.racing = true;
-    state.racePlayed = true;
-    updateRace(false);
-    raceTimer = setInterval(function () {
-      state.raceBeat += 1;
-      if (state.raceBeat >= RACE_BEATS) {
-        state.raceBeat = RACE_BEATS;
-        state.racing = false;
-        clearInterval(raceTimer);
-        raceTimer = null;
-      }
-      updateRace(true);
-    }, reduceMotion ? 250 : BEAT_MS);
-  }
-
-  /* ------------------------------------------------------------------ *
-   * 7. Act 3 — 1-line receipt fix
-   * ------------------------------------------------------------------ */
-  function renderFix() {
-    var f = RECEIPT_FIX;
-    var icons = function (n, cls) {
-      var s = "", dots = Math.round(n / 3);
-      for (var i = 0; i < dots; i++) s += '<i class="' + cls + '" style="--i:' + i + '"></i>';
-      return s;
+    var s = d.stats;
+    var cell = function (label, value, cls) {
+      return "<div class=\"stat\"><span class=\"stat-label\">" + label + "</span><span class=\"stat-val " + (cls || "") + "\">" + value + "</span></div>";
     };
-    var html =
-      '<h3 class="fix-title">' + esc(tr("fixATitle")) + "</h3>" +
-      '<p class="card-sub">' + esc(tr("fixASub")) + "</p>" +
-      '<div class="rf">' +
-        '<div class="rf-row rf-before">' +
-          '<span class="rf-label">' + esc(tr("fixARow1")) + "</span>" +
-          '<div class="rf-meter"><span class="rf-fill" data-w="100%"></span></div>' +
-          '<span class="rf-num"><b>' + f.before + "</b> " + esc(tr("fixASearches")) + "</span>" +
-          '<div class="rf-dots">' + icons(f.before, "sd sd-amber") + "</div>" +
-          '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreBefore + "</b> / " + f.total + "</span>" +
-        "</div>" +
-        '<div class="rf-receipt mono">' + esc(tr("receiptLine")) + "</div>" +
-        '<div class="rf-row rf-after">' +
-          '<span class="rf-label">' + esc(tr("fixARow2")) + "</span>" +
-          '<div class="rf-meter"><span class="rf-fill" data-w="' + (f.after / f.before * 100).toFixed(1) + '%"></span></div>' +
-          '<span class="rf-num"><b>' + f.after + "</b> " + esc(tr("fixASearches")) + ' <em class="drop">−89%</em></span>' +
-          '<div class="rf-dots">' + icons(f.after, "sd sd-emerald") + "</div>" +
-          '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreAfter + "</b> / " + f.total +
-            ' <em class="eq">' + esc(tr("fixAEqual")) + '</em> <em class="eq">' + esc(tr("fixAZero")) + "</em></span>" +
-        "</div>" +
-      "</div>" +
-      '<p class="note">' + esc(tr("fixANote")) + "</p>";
-    var el = $("#fix");
-    el.innerHTML = html;
-    if (isRevealed(el)) growBars(el);
+    $("#stats").innerHTML =
+      cell(L.dC, s.dC) +
+      cell(L.dB, s.dB, "is-terra") +
+      cell(L.after, s.after, "is-terra") +
+      cell(L.off, s.off[0] + " → " + s.off[1], s.off[0] === s.off[1] ? "" : "is-terra");
+    $("#insight").innerHTML = d.insight[state.lang];
+
+    $all("#model-seg .seg-btn").forEach(function (b) {
+      var on = b.getAttribute("data-model") === state.model;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  function renderAll() {
+    applyStatic();
+    renderModeSeg();
+    renderContext();
+    renderCues();
+    renderSignChart();
+    renderFlipChart();
+    renderMetrics();
   }
 
   /* ------------------------------------------------------------------ *
-   * 8. Render all (state-preserving) + language
+   * 6. Interactions
    * ------------------------------------------------------------------ */
-  function renderAll() {
-    renderStatic();
-    renderPlayground(false);
-    renderFlip();
-    renderDouble();
-    buildLanes();
-    renderFix();
+  function bindRadioGroup(groupSel, attr, onPick) {
+    var group = $(groupSel);
+    group.addEventListener("click", function (e) {
+      var b = e.target.closest(".seg-btn");
+      if (b) onPick(b.getAttribute(attr));
+    });
+    group.addEventListener("keydown", function (e) {
+      var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (!keys[e.key]) return;
+      e.preventDefault();
+      var btns = $all(".seg-btn", group);
+      var idx = btns.indexOf(document.activeElement);
+      if (idx < 0) idx = 0;
+      var next = btns[(idx + keys[e.key] + btns.length) % btns.length];
+      onPick(next.getAttribute(attr));
+      next.focus();
+    });
   }
 
-  function setLang(lang, push) {
-    if (!CONTENT[lang] || lang === state.lang) return;
+  function setLang(lang) {
+    if (lang === state.lang) return;
     state.lang = lang;
-    try { localStorage.setItem("handoff-demo-lang", lang); } catch (e) { /* storage blocked */ }
-    if (push) {
-      try {
-        var url = new URL(window.location.href);
-        if (lang === "en") url.searchParams.set("lang", "en"); else url.searchParams.delete("lang");
-        history.replaceState(null, "", url.toString());
-      } catch (e) { /* file:// may block replaceState */ }
-    }
+    try {
+      var url = new URL(window.location.href);
+      if (lang === "en") url.searchParams.set("lang", "en"); else url.searchParams.delete("lang");
+      window.history.replaceState(null, "", url.toString());
+    } catch (e) { /* file:// in some browsers: ignore */ }
     renderAll();
   }
 
-  function initialLang() {
-    try {
-      var q = new URLSearchParams(window.location.search).get("lang");
-      if (q === "en" || q === "zh") return q;
-    } catch (e) { /* ignore */ }
-    try {
-      var s = localStorage.getItem("handoff-demo-lang");
-      if (s === "en" || s === "zh") return s;
-    } catch (e) { /* ignore */ }
-    return "zh";
-  }
-
-  /* ------------------------------------------------------------------ *
-   * 9. Events & observers
-   * ------------------------------------------------------------------ */
   function bind() {
+    bindRadioGroup("#mode-seg", "data-mode", function (m) {
+      if (m === state.mode) return;
+      state.mode = m;
+      renderModeSeg();
+      renderContext();
+      renderCues();
+    });
+    bindRadioGroup("#model-seg", "data-model", function (m) {
+      if (m === state.model) return;
+      state.model = m;
+      renderMetrics();
+    });
     $all(".lang button").forEach(function (b) {
-      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang"), true); });
+      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
     });
 
-    $("#pg-tabs").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-mode]");
-      if (!b || b.getAttribute("data-mode") === state.mode) return;
-      state.mode = b.getAttribute("data-mode");
-      renderPlayground(true);
-    });
-    $("#pg-tabs").addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      var modes = ["plain", "receipt", "serial"];
-      var i = modes.indexOf(state.mode) + (e.key === "ArrowRight" ? 1 : -1);
-      state.mode = modes[(i + 3) % 3];
-      renderPlayground(true);
-      $('#pg-tabs [data-mode="' + state.mode + '"]').focus();
-    });
-
-    $("#race-play").addEventListener("click", playRace);
-
-    // Scroll progress
+    // Scroll progress + section spy
     var bar = $("#progress-bar");
-    var onScroll = function () {
-      var h = document.documentElement;
-      var max = h.scrollHeight - h.clientHeight;
-      bar.style.width = (max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0) + "%";
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    var links = $all(".nav a");
+    var sections = $all("[data-section]");
+    var ticking = false;
+    function onScroll() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+      var cur = "";
+      sections.forEach(function (s) {
+        if (s.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s.id;
+      });
+      links.forEach(function (a) {
+        a.classList.toggle("is-active", a.getAttribute("data-spy") === cur);
+      });
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+    }, { passive: true });
+    window.addEventListener("resize", onScroll);
     onScroll();
   }
 
-  function observe() {
-    var reveals = $all("[data-reveal]");
-    if (!("IntersectionObserver" in window)) {
-      reveals.forEach(function (el) { el.classList.add("is-visible"); growBars(el); });
-      return;
-    }
-
-    var revealIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("is-visible");
-          growBars(en.target);
-          revealIO.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.25 });
-    reveals.forEach(function (el) { revealIO.observe(el); });
-
-    var raceIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting && !state.racePlayed) {
-          raceIO.disconnect();
-          setTimeout(playRace, 350);
-        }
-      });
-    }, { threshold: 0.45 });
-    if (!reduceMotion) raceIO.observe($("#race"));
-
-    // Scroll-spy
-    var links = $all(".actnav a");
-    var spyIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          links.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("data-spy") === en.target.id); });
-        }
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    $all("[data-act]").forEach(function (s) { spyIO.observe(s); });
-    var hero = $("#hero");
-    new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) links.forEach(function (a) { a.classList.remove("is-active"); });
-    }, { rootMargin: "-45% 0px -50% 0px" }).observe(hero);
-  }
-
-  function init() {
-    if (reduceMotion) document.documentElement.classList.add("reduce-motion");
-    state.lang = initialLang();
-    renderAll();
-    bind();
-    observe();
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  renderAll();
+  bind();
 })();

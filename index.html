@@ -4,28 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
-  <meta name="description" content="检索到了正确记忆，AI 就会好好回答吗？一个 2 分钟的互动演示。" />
-  <title>记忆交接悖论 · 2 分钟互动演示</title>
+  <meta name="description" content="检索决定智能体看到什么，证据交接塑造它下一步做什么。" />
+  <title>超越检索 · 证据交接</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nNycgZmlsbD0nIzE1MTgxYycvPjxwYXRoIGQ9J004IDExaDdNOCAxNmgxME04IDIxaDcnIHN0cm9rZT0nI2Y2ZjRlZicgc3Ryb2tlLXdpZHRoPScyLjQnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcvPjxjaXJjbGUgY3g9JzI0JyBjeT0nMTEnIHI9JzIuOCcgZmlsbD0nIzFmNmY1MCcvPjxjaXJjbGUgY3g9JzI0JyBjeT0nMjEnIHI9JzIuOCcgZmlsbD0nI2I4NDQyYScvPjwvc3ZnPg==" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip" href="#act-1" data-i18n="skip">跳到第一幕</a>
+  <a class="skip" href="#problem" data-i18n="skip">跳到正文</a>
 
   <!-- ============ TOP BAR ============ -->
-  <header class="topbar" id="topbar">
+  <header class="topbar" id="top">
     <div class="topbar-inner">
-      <a class="brand" href="#hero">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-text" data-i18n="brand">记忆交接悖论</span>
+      <a class="brand" href="#problem">
+        <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="1" y="1" width="18" height="18" rx="4" fill="#15181c" />
+          <path d="M5 7h5M5 10h7M5 13h5" stroke="#f6f4ef" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="14.5" cy="7" r="1.6" fill="#3fa37a" />
+          <circle cx="14.5" cy="13" r="1.6" fill="#e0775c" />
+        </svg>
+        <span class="brand-text" data-i18n="brand">超越检索 · 证据交接</span>
       </a>
-      <nav class="actnav" aria-label="Acts">
-        <a href="#act-1" data-spy="act-1" data-i18n="nav1">① 交接悖论</a>
-        <a href="#act-2" data-spy="act-2" data-i18n="nav2">② 真实赛跑</a>
-        <a href="#act-3" data-spy="act-3" data-i18n="nav3">③ 如何破局</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#problem" data-spy="problem" data-i18n="nav1">研究问题</a>
+        <a href="#decision" data-spy="decision" data-i18n="nav2">决策层现象</a>
+        <a href="#execution" data-spy="execution" data-i18n="nav3">执行层代价</a>
       </nav>
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true">中文</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
         <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
@@ -33,179 +39,174 @@
   </header>
 
   <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="hero">
+    <!-- ============ 1. RESEARCH PROBLEM ============ -->
+    <section class="section" id="problem" data-section>
       <div class="wrap">
-        <p class="eyebrow" data-i18n="heroEyebrow"></p>
-        <h1 class="hero-title" data-i18n="heroTitle"></h1>
-        <blockquote class="pullquote">
-          <span class="pq-mark" aria-hidden="true">“</span>
-          <p data-i18n="heroQuote"></p>
-        </blockquote>
-        <p class="hero-sub" data-i18n="heroSub"></p>
+        <p class="eyebrow" data-i18n="eyebrow"></p>
+        <h1 class="title" data-i18n="title"></h1>
+        <p class="statement" data-i18n="statement"></p>
 
-        <ol class="pipeline" aria-label="pipeline">
-          <li class="pipe-step"><span class="pipe-num">1</span><span data-i18n="pipe1"></span></li>
-          <li class="pipe-arrow" aria-hidden="true">→</li>
-          <li class="pipe-step"><span class="pipe-num">2</span><span data-i18n="pipe2"></span></li>
-          <li class="pipe-arrow" aria-hidden="true">→</li>
-          <li class="pipe-step is-focus"><span class="pipe-num">3</span><span data-i18n="pipe3"></span><em class="pipe-tag"><i class="pulse" aria-hidden="true"></i><span data-i18n="pipeFocus"></span></em></li>
-          <li class="pipe-arrow" aria-hidden="true">→</li>
-          <li class="pipe-step"><span class="pipe-num">4</span><span data-i18n="pipe4"></span></li>
-        </ol>
+        <figure class="pipeline-fig">
+          <ol class="pipeline">
+            <li class="stage">
+              <span class="stage-num">1</span>
+              <span class="stage-name" data-i18n="st1"></span>
+              <span class="stage-sub" data-i18n="st1s"></span>
+            </li>
+            <li class="pipe-arrow" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" /></svg></li>
+            <li class="stage">
+              <span class="stage-num">2</span>
+              <span class="stage-name" data-i18n="st2"></span>
+              <span class="stage-sub" data-i18n="st2s"></span>
+            </li>
+            <li class="pipe-arrow" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" /></svg></li>
+            <li class="stage is-focus">
+              <span class="stage-tag" data-i18n="stFocus"></span>
+              <span class="stage-num">3</span>
+              <span class="stage-name" data-i18n="st3"></span>
+              <span class="stage-sub" data-i18n="st3s"></span>
+            </li>
+            <li class="pipe-arrow" aria-hidden="true"><svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5" /></svg></li>
+            <li class="stage">
+              <span class="stage-num">4</span>
+              <span class="stage-name" data-i18n="st4"></span>
+              <span class="stage-sub" data-i18n="st4s"></span>
+            </li>
+          </ol>
+        </figure>
 
-        <div class="legend-strip" aria-label="color legend">
-          <span class="lg lg-emerald" data-i18n="legendPlain"></span>
-          <span class="lg lg-terra" data-i18n="legendSerial"></span>
-        </div>
+        <!-- Widget 1: Evidence Handoff Inspector -->
+        <div class="card inspector" id="inspector">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="insTitle"></h2>
+            <p class="card-note" data-i18n="insNote"></p>
+          </div>
 
-        <a class="cta" href="#act-1" data-i18n="heroCta"></a>
-      </div>
-    </section>
-
-    <!-- ============ ACT 1 ============ -->
-    <section class="act" id="act-1" data-act>
-      <div class="wrap">
-        <header class="act-head">
-          <p class="kicker" data-i18n="a1Kicker"></p>
-          <h2 data-i18n="a1Heading"></h2>
-          <p class="lead" data-i18n="a1Lead"></p>
-        </header>
-
-        <div class="card playground" id="playground">
-          <div class="pg-question" data-i18n="pgQuestion"></div>
-
-          <div class="tabs" role="tablist" id="pg-tabs">
-            <button type="button" role="tab" class="tab tab-amber" data-mode="plain">
-              <i class="dot" aria-hidden="true"></i><span data-i18n="tabPlain"></span>
+          <div class="seg seg-3" role="radiogroup" id="mode-seg" data-i18n-aria="insSegAria">
+            <button type="button" role="radio" class="seg-btn" data-mode="P" data-tone="emerald-soft">
+              <span class="seg-main" data-i18n="modeP"></span>
+              <span class="seg-sub" data-i18n="modePsub"></span>
             </button>
-            <button type="button" role="tab" class="tab tab-emerald" data-mode="receipt">
-              <i class="dot" aria-hidden="true"></i><span data-i18n="tabReceipt"></span>
-              <b class="badge badge-emerald" data-i18n="badgeBest"></b>
+            <button type="button" role="radio" class="seg-btn" data-mode="PR" data-tone="emerald">
+              <span class="seg-main" data-i18n="modePR"></span>
+              <span class="seg-sub" data-i18n="modePRsub"></span>
             </button>
-            <button type="button" role="tab" class="tab tab-terra" data-mode="serial">
-              <i class="dot" aria-hidden="true"></i><span data-i18n="tabSerial"></span>
-              <b class="badge badge-terra" data-i18n="badgeDefault"></b>
+            <button type="button" role="radio" class="seg-btn" data-mode="H" data-tone="terra">
+              <span class="seg-main" data-i18n="modeH"></span>
+              <span class="seg-sub" data-i18n="modeHsub"></span>
             </button>
           </div>
 
-          <div class="pg-stage">
-            <div class="pg-panel pg-sees">
-              <div class="panel-head">
-                <h3 data-i18n="seesTitle"></h3>
-                <span class="lock-pill" data-i18n="lockPill"></span>
+          <div class="ins-grid">
+            <div class="ins-col">
+              <div class="col-head">
+                <h3 data-i18n="inputTitle"></h3>
+                <span class="pill pill-emerald" data-i18n="inputPill"></span>
               </div>
-              <div class="prompt" id="pg-prompt" aria-live="polite"></div>
+              <div class="context" id="context" aria-live="polite"></div>
             </div>
 
-            <div class="pg-panel pg-does">
-              <div class="panel-head">
-                <h3 data-i18n="doesTitle"></h3>
-                <span class="muted-pill" data-i18n="illustrative"></span>
+            <div class="ins-col">
+              <div class="col-head">
+                <h3 data-i18n="cueTitle"></h3>
+                <span class="pill pill-muted" data-i18n="schematic"></span>
               </div>
-              <div class="signals" id="pg-signals"></div>
-              <div class="response" id="pg-response" aria-live="polite"></div>
+              <div class="cues" id="cues"></div>
+              <div class="policy" id="policy" aria-live="polite"></div>
             </div>
-          </div>
-        </div>
-
-        <!-- Act 1B -->
-        <div class="proof" data-reveal>
-          <h3 class="proof-title" data-i18n="proofTitle"></h3>
-          <div class="proof-grid">
-            <article class="card proof-card">
-              <h4 data-i18n="flipTitle"></h4>
-              <p class="card-sub" data-i18n="flipSub"></p>
-              <div class="flip" id="flip"></div>
-              <p class="card-take" data-i18n="flipTake"></p>
-            </article>
-            <article class="card proof-card">
-              <h4 data-i18n="dblTitle"></h4>
-              <p class="card-sub" data-i18n="dblSub"></p>
-              <div class="dbl" id="dbl"></div>
-              <p class="spark-pill" data-i18n="dblPill"></p>
-            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ ACT 2 ============ -->
-    <section class="act act-alt" id="act-2" data-act>
+    <!-- ============ 2. DECISION LEVEL ============ -->
+    <section class="section section-rule" id="decision" data-section>
       <div class="wrap">
-        <header class="act-head">
-          <p class="kicker" data-i18n="a2Kicker"></p>
-          <h2 data-i18n="a2Heading"></h2>
-          <p class="lead" data-i18n="a2Lead"></p>
-        </header>
+        <p class="sec-index">02</p>
+        <h2 class="sec-title" data-i18n="decTitle"></h2>
 
-        <div class="card race" id="race">
-          <div class="race-bar">
-            <button type="button" class="btn-primary" id="race-play"></button>
-            <p class="race-legend" data-i18n="raceLegend"></p>
-          </div>
-          <div class="lanes" id="lanes"></div>
-        </div>
+        <div class="fig-grid">
+          <figure class="card fig">
+            <figcaption class="fig-head">
+              <span class="fig-label" data-i18n="figA"></span>
+              <span class="fig-title" data-i18n="figATitle"></span>
+              <span class="fig-sub" data-i18n="figASub"></span>
+            </figcaption>
+            <div class="div-chart" id="div-chart"></div>
+            <p class="fig-caption" data-i18n="figACap"></p>
+          </figure>
 
-        <div class="twist" id="twist">
-          <h3 class="twist-title" data-i18n="twistTitle"></h3>
-          <div class="twist-cmp">
-            <div class="twist-side twist-emerald">
-              <span class="twist-label" data-i18n="twistLeftLabel"></span>
-              <span class="twist-calls" data-i18n="twistLeftCalls"></span>
-              <span class="twist-rounds" data-i18n="twistLeftRounds"></span>
-            </div>
-            <span class="twist-vs" aria-hidden="true">vs</span>
-            <div class="twist-side twist-terra">
-              <span class="twist-label" data-i18n="twistRightLabel"></span>
-              <span class="twist-calls" data-i18n="twistRightCalls"></span>
-              <span class="twist-rounds" data-i18n="twistRightRounds"></span>
-            </div>
-          </div>
-          <p class="twist-why" data-i18n="twistWhy"></p>
+          <figure class="card fig">
+            <figcaption class="fig-head">
+              <span class="fig-label" data-i18n="figB"></span>
+              <span class="fig-title" data-i18n="figBTitle"></span>
+              <span class="fig-sub" data-i18n="figBSub"></span>
+            </figcaption>
+            <div class="flip-chart" id="flip-chart"></div>
+            <p class="flip-strip" data-i18n="figBStrip"></p>
+            <p class="fig-caption" data-i18n="figBCap"></p>
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- ============ ACT 3 ============ -->
-    <section class="act" id="act-3" data-act>
+    <!-- ============ 3. EXECUTION LEVEL ============ -->
+    <section class="section section-rule" id="execution" data-section>
       <div class="wrap">
-        <header class="act-head">
-          <p class="kicker" data-i18n="a3Kicker"></p>
-          <h2 data-i18n="a3Heading"></h2>
-          <p class="lead" data-i18n="a3Lead"></p>
-        </header>
+        <p class="sec-index">03</p>
+        <h2 class="sec-title" data-i18n="exeTitle"></h2>
+        <p class="lead" data-i18n="exeLead"></p>
 
-        <div class="card fix" id="fix" data-reveal aria-live="polite"></div>
+        <!-- Widget 2: model switcher -->
+        <div class="card exe" id="exe">
+          <div class="exe-top">
+            <div class="legend" aria-label="legend">
+              <span class="lg lg-emerald" data-i18n="lgP"></span>
+              <span class="lg lg-indigo" data-i18n="lgHb"></span>
+              <span class="lg lg-terra" data-i18n="lgHs"></span>
+            </div>
+            <div class="seg seg-2" role="radiogroup" id="model-seg" aria-label="Model">
+              <button type="button" role="radio" class="seg-btn" data-model="gemini"><span class="seg-main">Gemini-4-Carbon</span></button>
+              <button type="button" role="radio" class="seg-btn" data-model="deepseek"><span class="seg-main">DeepSeek-Flash</span></button>
+            </div>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+
+          <div class="callout" id="callout" aria-live="polite">
+            <div class="formula">
+              <span class="formula-eq">T<sub>tool</sub> = C − B</span>
+              <span class="formula-def" data-i18n="formulaDef"></span>
+            </div>
+            <div class="callout-body">
+              <div class="stats" id="stats"></div>
+              <p class="insight" id="insight"></p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ============ TAKEAWAY ============ -->
-    <section class="closing" id="takeaway">
+    <section class="section closing" id="takeaway">
       <div class="wrap">
-        <div class="takeaway">
-          <p class="takeaway-label" data-i18n="tkLabel"></p>
-          <p class="takeaway-quote" data-i18n="tkQuote"></p>
+        <div class="principle">
+          <p class="principle-label" data-i18n="tkLabel"></p>
+          <p class="principle-quote" data-i18n="tkQuote"></p>
+          <ul class="principle-list">
+            <li><span class="pl-dot pl-emerald" aria-hidden="true"></span><span data-i18n="tk1"></span></li>
+            <li><span class="pl-dot pl-indigo" aria-hidden="true"></span><span data-i18n="tk2"></span></li>
+          </ul>
         </div>
-        <div class="principles">
-          <article class="principle pr-emerald">
-            <span class="pr-icon" aria-hidden="true">📄</span>
-            <h4 data-i18n="pr1Title"></h4>
-            <p data-i18n="pr1Body"></p>
-          </article>
-          <article class="principle pr-indigo">
-            <span class="pr-icon" aria-hidden="true">✓</span>
-            <h4 data-i18n="pr2Title"></h4>
-            <p data-i18n="pr2Body"></p>
-          </article>
+        <div class="foot">
+          <p class="footnote" data-i18n="footNote"></p>
+          <a class="backtop" href="#top" data-i18n="backTop"></a>
         </div>
-        <p class="footnote" data-i18n="footNote"></p>
-        <p class="backtop"><a href="#hero" data-i18n="backTop"></a></p>
       </div>
     </section>
   </main>
 
-  <noscript><p class="noscript">This interactive demo needs JavaScript. / 本演示需要启用 JavaScript。</p></noscript>
+  <noscript><p class="noscript">This page needs JavaScript. / 本页面需要启用 JavaScript。</p></noscript>
   <script src="./app.js"></script>
 </body>
 </html>
