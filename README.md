@@ -1,39 +1,45 @@
-# 外部记忆问答 · 立项演示页
+# 记忆交接悖论 · Memory Handoff Paradox
 
-纯静态、离线可用的中英双语立项页面：**给大模型配了外部记忆库，为什么多轮长对话问答依然频繁答错？**
+一个 2 分钟的互动演示：**检索到了正确记忆，AI 就会好好回答吗？**
+A 2-minute interactive explainer: *the AI found the right memory — why does it still misbehave?*
 
-页面只讲三件事：问题是什么、问题有多严重、为什么值得研究。结构为：
+## 打开方式 / How to open
 
-1. **开篇**：一句话问题、四个环节（写入 → 检索 → 作答 → 打分）、三个严重性数字。
-2. **四步对比**（每步一个交互图，图内用标签页或按钮切换）
-   - 第一步：评分本身先失真（官方打分掺水 / 1 万字上限漏洞）
-   - 第二步：常规手段为何失效（微调的副作用 / 模型放大也没用）
-   - 第三步：同样多送资料，有的模型提分、有的模型暴跌
-   - 第四步：问题全貌（同一模型从 8.8% 到 91.2% 的五级对比）
-3. **接下来要做的**三件事，以及默认收起的严谨性说明。
+- 离线：直接双击 `index.html`（`file://` 即可运行，零外部请求）。
+  Offline: just open `index.html` in a browser — no server, no network requests.
+- 右上角 **中文 / EN** 一键切换；`index.html?lang=en` 直接打开英文版。
+  Use the **中文 / EN** toggle, or open `index.html?lang=en`.
+- 在线 / Online: https://lxymol.github.io/memory-qa-demo/
 
-## 打开方式
+## 页面结构 / Structure
 
-- 直接双击 `demo/index.html`（`file://` 即可运行，零后端、零外部请求）。
-- 右上角 **中文 / EN** 一键切换；`?lang=en` 可直接打开英文版，`#step-3` 可直达某一步。
+1. **第一幕 · 交接悖论** — 同样 3 条记忆，换三种递法（纯文本 / 加回执 / 逐条工具历史），AI 反应完全不同。
+   *Act 1* — same 3 facts, three handoff styles, opposite behavior.
+2. **第二幕 · 真实赛跑** — 三种交接方式的执行赛跑动画：准确率相同，逐条历史却多跑近 2 倍轮次。
+   *Act 2* — an animated execution race: same accuracy, nearly 2× the rounds.
+3. **第三幕 · 如何破局** — 一行回执、换成纯文本，胜过复杂的模型内部干预。
+   *Act 3* — simple handoff fixes beat internal model surgery.
 
-## 文件说明
+## 文件 / Files
 
-| 文件 | 作用 |
+| 文件 / File | 作用 / Role |
 |---|---|
-| `index.html` | 页面骨架（顶栏、语言切换、挂载点、内联图标） |
-| `styles.css` | 设计令牌与组件样式（暖纸色调、衬线/无衬线层级） |
-| `app.js` | 渲染器与内联线条图标库，读取 `window.PITCH_DATA` |
-| `data/pitch_data.json` | 唯一数据源：全部双语文案与数值 |
-| `data/pitch_data.js` | 由脚本生成的离线镜像，请勿手改 |
-| `sync_data.mjs` | 校验并生成镜像 |
+| `index.html` | 页面骨架 / page shell |
+| `styles.css` | 暖纸色设计系统 / warm-paper design system |
+| `app.js` | 双语文案、数值常量与全部交互 / bilingual copy, display constants, interactions |
 
-## 更新数据
+纯静态，无构建步骤，无外部字体、脚本或 CDN。
+Pure static: no build step, no external fonts, scripts or CDNs.
 
-编辑 `demo/data/pitch_data.json` 后，在项目根目录运行：
+## 更新线上页面 / Publishing
 
-```bash
-node demo/sync_data.mjs
-```
+线上页面托管于公开仓库 `lxymol/memory-qa-demo`（`main` 分支根目录，保留 `.nojekyll`）。
+将本目录的 `index.html`、`styles.css`、`app.js`、`README.md` 复制到该仓库根目录后提交推送即可。
 
-脚本会检查：数据结构（4 个有序步骤、每步一个交互图、3 个严重性数字、3 条计划、4–5 行说明）、所有图标均已定义、双语完整且英文字段无中文、`app.js` 无硬编码中文、`demo/` 全目录措辞红线，以及 JSON 与 JS 镜像完全一致。任何一项失败都会以非零状态退出。
+The live page is served from the root of `lxymol/memory-qa-demo` (`main`, keep `.nojekyll`).
+Copy these four files to that repo's root, commit and push.
+
+## 数据说明 / Data note
+
+页内数字均为真实可控评测结果的四舍五入展示值；「京都参会」为原创教学情景。
+All numbers are rounded display values from controlled evaluations; the Kyoto trip is an original synthetic example.

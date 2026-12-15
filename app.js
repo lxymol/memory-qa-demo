@@ -1,837 +1,926 @@
-/* Memory-augmented LLM QA — project pitch demo
- * Pure static renderer: reads window.PITCH_DATA (generated from data/pitch_data.json)
- * and renders a bilingual page with four interactive comparisons. No network access.
- */
+/* Memory Handoff Paradox — interactive explainer.
+ * Pure static, no network requests. All numbers are rounded display values
+ * from controlled evaluations (see README). Kyoto trip = original synthetic example. */
 (function () {
   "use strict";
 
-  var D = window.PITCH_DATA;
-  var app = document.getElementById("app");
-  if (!D || !app) return;
+  /* ------------------------------------------------------------------ *
+   * 1. Bilingual copy
+   * ------------------------------------------------------------------ */
+  var CONTENT = {
+    zh: {
+      docTitle: "记忆交接悖论 · 2 分钟互动演示",
+      skip: "跳到第一幕",
+      brand: "记忆交接悖论",
+      nav1: "① 交接悖论",
+      nav2: "② 真实赛跑",
+      nav3: "③ 如何破局",
 
-  var state = { lang: "zh", w: {}, seen: {} };
-  try {
-    var saved = window.localStorage.getItem("pitch-lang");
-    if (saved === "zh" || saved === "en") state.lang = saved;
-  } catch (e) {
-    /* storage may be unavailable on file:// */
-  }
-  var qm = /[?&]lang=(zh|en)\b/.exec(window.location.search || "");
-  if (qm) state.lang = qm[1];
+      heroEyebrow: "AI 记忆智能体研究 · 2 分钟互动演示",
+      heroTitle: "检索到了正确记忆，<br class=\"br-wide\">AI 就会好好回答吗？",
+      heroQuote: "一段检索历史既在告诉 AI「<b class=\"ink-emerald\">已经查过什么</b>」，也在悄悄教 AI「<b class=\"ink-terra\">下一步接着怎么查</b>」。",
+      heroSub: "过去大家都在卷「能不能找对记忆」；我们发现，找对之后<b>怎么递给模型</b>，同样会彻底改写 AI 的决策和开销。",
+      pipe1: "存入记忆",
+      pipe2: "检索证据",
+      pipe3: "交给模型",
+      pipeFocus: "本研究核心",
+      pipe4: "回答用户",
+      legendPlain: "纯文本 / 回执",
+      legendGrouped: "合并的工具历史",
+      legendSerial: "逐条工具历史",
+      heroCta: "动手试试看 ↓",
 
-  var WIDGETS = {}; // id -> { def, parent }
-  var MINUS = "\u2212";
+      a1Kicker: "第一幕 · 问题是什么",
+      a1Heading: "一字不差的记忆，换种递法，AI 判若两人",
+      a1Lead: "假设你让 AI 助手查看下周的京都参会行程，记忆库已经找齐了全部 3 条信息。<br>点击下方三种递交方式，看看 AI 的反应如何剧变：",
+      pgQuestion: "🙋 用户提问：「我下周去京都开会，订的酒店离会场有多远？含不含早餐？」",
+      tabPlain: "① 纯文本笔记",
+      tabReceipt: "② 纯文本 + 查完回执",
+      tabSerial: "③ 逐条工具历史",
+      badgeBest: "推荐",
+      badgeDefault: "常见默认",
+      seesTitle: "AI 看到的输入",
+      lockPill: "🔒 3 条核心证据 100% 相同",
+      doesTitle: "AI 的内心反应与下一步",
+      illustrative: "示意",
+      fact1: "📅 日程：学术会议地点在京都国际会馆（下周三–周五）",
+      fact2: "📧 邮件：已订宝池王子酒店，步行至会馆 3 分钟",
+      fact3: "🧾 订单：房费含免费双人自助早餐（06:30–10:00）",
+      notesLabel: "[参考资料]",
+      questionLine: "用户问题：酒店离会场多远？含早餐吗？",
+      receiptLine: "✓ 已为你检索日历、邮件与订单库（共找到 3 条最新记录）",
+      callWord: "🔧 AI 调用：",
+      returnWord: "↩ 返回：",
+      call1: "search_calendar(\"京都\")",
+      call2: "search_email(\"酒店\")",
+      call3: "read_booking(\"订单\")",
+      sigChecked: "「已经查过了」信号",
+      sigHabit: "「接着调工具」惯性",
+      verdict_plain: "没人告诉它「查过了」，它拿不准。",
+      verdict_receipt: "停止信号清晰，又没有任何调工具的示范。",
+      verdict_serial: "两股信号相撞，一步步调工具的节奏占了上风。",
+      status_plain: "⚠️ 犹豫：常会多搜一遍",
+      status_receipt: "✅ 干脆直接回答",
+      status_serial: "🔄 陷入模仿：继续一步步查",
+      thought_plain: "「这些笔记看着挺全，但不确定有没有漏掉更新的邮件……我先再搜一下吧。」",
+      thought_receipt: "「系统已经帮我查齐了全部来源，直接用现有证据作答！」",
+      thought_serial: "「前面的对话全是一步步调工具的格式……按这个节奏，我应该再单独调一次工具确认！」",
+      actionLabel: "下一步动作",
+      answerLabel: "回答预览",
+      action_plain: "🔍 search_email(\"京都酒店最新确认\")",
+      action_receipt: "「酒店步行 3 分钟即达会场，房费包含免费自助早餐（06:30–10:00）。」",
+      action_serial: "🔍 search_email(\"早餐\") → ⏳ 一次只查一条…",
 
-  /* ------------------------------------------------------------------ icons */
-  var ICONS = {
-    pen: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
-    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
-    chat: '<path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 9.5h8M8 12.5h5"/>',
-    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
-    stairs: '<path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M15 5h6v6" opacity=".55"/>',
-    stamp: '<path d="M9.5 3h5l-1 7h-3l-1-7z"/><path d="M5 13h14v4H5z"/><path d="M4 21h16"/>',
-    trend_down: '<path d="M3 6l7 7 4-4 7 7"/><path d="M21 11v5h-5"/>',
-    gauge: '<path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4.5-5"/><path d="M3 21h18"/>',
-    wrench: '<path d="M14.7 6.3a4 4 0 00-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 005.1-5.4l-2.4 2.4-2.6-.6-.6-2.6 2.4-2.4z"/>',
-    hand: '<path d="M4 14h4l4 2h5a2 2 0 000-4h-4"/><path d="M8 18l2 2h7l4-5"/><path d="M14 4h6v6h-6z"/>',
-    expand: '<rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M13 4h7v7"/><path d="M20 4l-8 8"/>',
-    fork: '<path d="M4 12h6"/><path d="M10 12l4-6h5M10 12l4 6h5"/><path d="M17 3.5L19.5 6 17 8.5M17 15.5l2.5 2.5-2.5 2.5"/>',
-    layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
-    pause: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
-    loop: '<path d="M20 12a8 8 0 01-14 5.3"/><path d="M4 12a8 8 0 0114-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
-    bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>',
-    notebook: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-    notebook_search: '<path d="M13 21H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v7"/><path d="M9 8h6M9 12h3"/><circle cx="17" cy="17" r="3"/><path d="M21 21l-1.8-1.8"/>',
-    star: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3z"/>',
-    chat_search: '<path d="M4 5h11v8H8l-4 3V5z"/><circle cx="17" cy="16" r="3"/><path d="M21 20l-1.8-1.8"/>',
-    book: '<path d="M3 5h6a3 3 0 013 3v12a2 2 0 00-2-2H3V5z"/><path d="M21 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7V5z"/>',
-    flask: '<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 001.3 2h11.4A1.5 1.5 0 0019 19l-5-10V3"/><path d="M7.5 15h9"/>',
-    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
-    clock: '<path d="M3 12a9 9 0 103-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/>',
-    tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8" r="1.5"/>',
-    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+      proofTitle: "在真实模型上，这两股力量真的会把同一个 AI 拉向相反方向",
+      flipTitle: "同一个 AI，跨任务彻底反转",
+      flipSub: "把纯文本换成工具历史后，AI 主动调用工具的比例变化",
+      flipLess: "← 更少调用",
+      flipMore: "更多调用 →",
+      taskTool: "多步工具任务",
+      taskChat: "长对话记忆问答",
+      ptsUnit: " 个百分点",
+      flipTake: "同一模型、同一格式切换，因两股力量胜负不同，行为完全反号。",
+      dblTitle: "同一道题，纯靠换包装来回翻转两次",
+      dblSub: "一个开源模型（Ministral-3）· 120 道真实长对话记忆题 · 发起搜索的题数",
+      dblNode1: "纯文本",
+      dblNode2: "纯文本 + 回执",
+      dblNode3: "工具历史",
+      dblArrow1: "加一行回执",
+      dblArrow2: "换成工具历史",
+      dblUnit: "题发起搜索",
+      dblUnit3: "题又去搜索！",
+      dblPill: "✨ 38 道完全相同的题目，经历了「搜 → 直接答 → 又去搜」双翻转",
+
+      a2Kicker: "第二幕 · 为什么重要（最反直觉的发现）",
+      a2Heading: "准确率完全一样，为什么多跑了近 2 倍轮次？",
+      a2Lead: "我们在旗舰商业模型（Gemini）上测试了 83 道真实多步工具任务。<br>点击下方按钮，看三种交接方式的真实执行赛跑：",
+      racePlay: "▶ 播放真实赛跑动画",
+      raceReplay: "↻ 重新赛跑",
+      raceRunning: "⏳ 赛跑中…",
+      raceLegend: "每个方块 = 一轮对话 · 🔍 = 一次工具调用（示意，终点数字为 83 题实测平均）",
+      lane_plain: "纯文本交接",
+      lane_grouped: "合并工具历史（哪怕只合并 1 对！）",
+      lane_serial: "逐条工具历史（最常见默认日志）",
+      ctx_plain: "背景：直接贴纯文本",
+      ctx_grouped: "历史：[🔍] [🔍] [🔍+🔍] [🔍] ← 仅合并 1 对",
+      ctx_serial: "历史：[🔍] [🔍] [🔍] [🔍] [🔍] ← 5 次拆成 5 轮",
+      mRounds: "轮次",
+      mCost: "阅读开销",
+      mAcc: "正确率",
+      tokensNote: "≈ {k} 词元 / 题",
+      blockDone: "✅ 完成作答",
+      blockDoneSerial: "✅ 作答 · ⚠️ 5 题超时",
+      laneFinished: "🏁 已完成",
+      laneStill: "⏳ 还在一条条查…",
+      laneWaiting: "等待发令",
+      timeouts0: "0 题超时",
+      timeouts5: "5 题耗尽轮次上限",
+      roundsSuffix: " 轮",
+      nearly2x: "近 2×",
+
+      twistTitle: "🤯 最反直觉的地方：不是「查得更多」，而是「不敢一起查」！",
+      twistLeftLabel: "合并的工具历史",
+      twistLeftCalls: "平均 <b>7.1</b> 次调用",
+      twistLeftRounds: "→ 仅用 <b>3.2</b> 轮",
+      twistRightLabel: "逐条工具历史",
+      twistRightCalls: "平均 <b>6.4</b> 次调用（更少！）",
+      twistRightRounds: "→ 却拖了 <b>5.8</b> 轮",
+      twistWhy: "逐条历史把模型「教」成每轮只查 1.3 次（原本能并行查 3.2 次）。轮次一多，越来越长的上下文就要反复重读——阅读量约 1.8 倍，正确率却一分未涨。",
+
+      cliffShow: "查看全部 7 组测试的「断崖相变」 ↓",
+      cliffHide: "收起断崖图 ↑",
+      cliffTitle: "7 种交接方式的平均轮次（83 道任务）",
+      cliff1: "纯文本（标准）",
+      cliff2: "纯文本（问题前置）",
+      cliff3: "纯文本（带工具声明）",
+      cliff4: "工具历史（全部合并）",
+      cliff5: "工具历史（仅合并末尾 1 对）",
+      cliff6: "工具历史（仅合并靠前 1 对）",
+      cliff7: "逐条工具历史（全部拆散）",
+      cliffJump: "断崖！",
+      cliffCap: "前 6 种方式稳稳停在 3.0–3.4 轮；唯有「全部逐条拆开」时，轮次断崖式飙升到 5.8 轮。<br>阅读开销约 1.8 倍，正确率仍是 70%，另有 5 题耗尽轮次上限。",
+
+      a3Kicker: "第三幕 · 如何解决",
+      a3Heading: "不用重训模型，改几行「交接方式」就是最强解法",
+      a3Lead: "既然病根在「递交格式」而不是「模型太笨」，我们对比了轻量级交接改法与复杂的模型内部干预：",
+      fixTabA: "解法一：加一行「已查回执」",
+      fixTabB: "解法二：换纯文本 vs 模型内部「注意力手术」",
+      fixATitle: "加一行查完回执，多余重搜直降 89%",
+      fixASub: "一个开源模型（Ministral-3）· 120 道真实长对话记忆题",
+      fixARow1: "仅给纯文本",
+      fixARow2: "纯文本 + 一行「已查回执」",
+      fixASearches: "次多余检索",
+      fixAScore: "答题得分",
+      fixAEqual: "与直接禁用工具时的 80 / 120 持平",
+      fixAZero: "0 次强行中断",
+      fixANote: "注：这是一项零训练的协议设计原则——对会读文本回执的模型效果极佳，但不同模型敏感度不同，跨模型普遍泛化仍需结合具体场景验证。",
+      fixBTitle: "直接改纯文本，完胜复杂的模型内部注意力手术",
+      fixBSub: "47 道调参时从未见过的记忆题 · 两个不同家族的开源模型 · 答对且有据可查的题数",
+      modelBoth: "两模型同屏对比",
+      armSerial: "逐条工具历史（原样）",
+      armSurgery: "内部注意力手术（修改模型注意力头）",
+      armPlain: "直接换纯文本交接（零模型改动）",
+      winner: "🏆 最高",
+      fixBCap: "精准干预模型内部注意力既难部署、换个模型家族又容易失效；而把交接格式直接改成纯文本，在两个不同家族模型上都轻松拿到最高分。",
+
+      tkLabel: "一句话核心启示",
+      tkQuote: "把「已经查过什么」的记录，和「怎样一步步调用工具」的示范彻底分开。",
+      pr1Title: "优先用纯文本交接证据",
+      pr1Body: "查完后直接整理成清晰文本交给模型，比塞入冗长的逐条工具日志更准、更快、更省钱。",
+      pr2Title: "附带一行「已查完」回执",
+      pr2Body: "明确告知模型检索已完成、查过哪些来源，可大幅减少不必要的重复搜索。",
+      pr3Title: "若必留历史，切忌全部逐条拆散",
+      pr3Body: "哪怕只把历史中的一对工具调用合并展示，就能打破「一次只查一条」的模仿惯性。",
+      footNote: "数据说明：页内实验数字均源自真实可控评测（涵盖旗舰商业与主流开源模型）；「京都参会」为原创教学情景。纯静态页面，离线可用。",
+      backTop: "↑ 回到开头"
+    },
+
+    en: {
+      docTitle: "Memory Handoff Paradox · 2-Min Interactive Demo",
+      skip: "Skip to Act 1",
+      brand: "Memory Handoff Paradox",
+      nav1: "1. The Paradox",
+      nav2: "2. Live Race",
+      nav3: "3. How to Fix It",
+
+      heroEyebrow: "AI Memory Agent Research · 2-Min Interactive Demo",
+      heroTitle: "The AI Found the Right Memory.<br class=\"br-wide\"> Why Does It Still Misbehave?",
+      heroQuote: "A retrieval history tells an AI <b class=\"ink-emerald\">what it has already done</b> — and quietly teaches it <b class=\"ink-terra\">what to do next</b>.",
+      heroSub: "Most work focuses on finding the right memory. We show that <b>how you hand it to the model</b> can flip its decisions and nearly double its cost.",
+      pipe1: "Store Memory",
+      pipe2: "Retrieve Facts",
+      pipe3: "Hand Off to AI",
+      pipeFocus: "Our Focus",
+      pipe4: "Answer User",
+      legendPlain: "Plain text / Receipt",
+      legendGrouped: "Grouped tool history",
+      legendSerial: "One-by-one tool history",
+      heroCta: "Try It Yourself ↓",
+
+      a1Kicker: "ACT 1 · THE PARADOX",
+      a1Heading: "Identical Memory. Different Packaging. Opposite AI Behavior.",
+      a1Lead: "Suppose you ask an AI assistant about your Kyoto conference trip. The memory system already found all 3 facts.<br>Click the 3 handoff styles below to see how the AI reacts:",
+      pgQuestion: "🙋 User asks: “For my Kyoto conference trip next week, how far is my hotel from the venue, and is breakfast included?”",
+      tabPlain: "1. Plain Notes",
+      tabReceipt: "2. Notes + Receipt",
+      tabSerial: "3. Step-by-Step Tool History",
+      badgeBest: "Best",
+      badgeDefault: "Common Default",
+      seesTitle: "What the AI Sees",
+      lockPill: "🔒 Core 3 Facts 100% Identical",
+      doesTitle: "What the AI Does Next",
+      illustrative: "Illustrative",
+      fact1: "📅 Calendar: Conference at ICC Kyoto (next Wed–Fri)",
+      fact2: "📧 Email: Booked The Prince Kyoto Takaragaike — 3 min walk to venue",
+      fact3: "🧾 Booking: Complimentary breakfast included (06:30–10:00)",
+      notesLabel: "[Reference Notes]",
+      questionLine: "User question: How far is the hotel? Breakfast included?",
+      receiptLine: "✓ Already searched your Calendar, Email & Bookings (3 latest matches found)",
+      callWord: "🔧 AI calls: ",
+      returnWord: "↩ Returns: ",
+      call1: "search_calendar(\"Kyoto\")",
+      call2: "search_email(\"hotel\")",
+      call3: "read_booking(\"order\")",
+      sigChecked: "“Already Checked” Signal",
+      sigHabit: "“Keep Calling Tools” Habit",
+      verdict_plain: "Nobody said the search is done, so it isn't sure.",
+      verdict_receipt: "A clear stop signal — and no tool-calling example to copy.",
+      verdict_serial: "Both cues collide, and the step-by-step rhythm wins.",
+      status_plain: "⚠️ Hesitates: Often Re-Searches",
+      status_receipt: "✅ Answers Immediately",
+      status_serial: "🔄 Imitation Trap: Keeps Calling Step-by-Step",
+      thought_plain: "“These notes look helpful, but I'm not sure if anyone searched newer emails… let me search again.”",
+      thought_receipt: "“Everything has already been searched. I can answer straight away!”",
+      thought_serial: "“The chat so far is a sequence of single tool calls… following this rhythm, let me make one more call!”",
+      actionLabel: "Next action",
+      answerLabel: "Answer preview",
+      action_plain: "🔍 search_email(\"Kyoto hotel latest confirmation\")",
+      action_receipt: "“Your hotel is a 3-minute walk from the venue, and free buffet breakfast (06:30–10:00) is included.”",
+      action_serial: "🔍 search_email(\"breakfast\") → ⏳ one call at a time…",
+
+      proofTitle: "On Real Models, These Two Signals Pull the Same AI in Opposite Directions",
+      flipTitle: "Same AI, Opposite Flip Across Tasks",
+      flipSub: "Change in how often the AI calls tools when plain text is swapped for tool history",
+      flipLess: "← fewer calls",
+      flipMore: "more calls →",
+      taskTool: "Multi-step tool tasks",
+      taskChat: "Long-chat memory Q&A",
+      ptsUnit: " pts",
+      flipTake: "Same model, same format switch — opposite directions depending on which signal wins.",
+      dblTitle: "Same Question Flips Twice — Just by Repackaging",
+      dblSub: "One open model (Ministral-3) · 120 real long-chat memory questions · questions where it searched",
+      dblNode1: "Plain Text",
+      dblNode2: "Plain + Receipt",
+      dblNode3: "Tool History",
+      dblArrow1: "+ receipt line",
+      dblArrow2: "→ tool history",
+      dblUnit: "searched",
+      dblUnit3: "search again!",
+      dblPill: "✨ 38 identical questions flipped Search → Answer → Search again",
+
+      a2Kicker: "ACT 2 · THE COUNTER-INTUITIVE DISCOVERY",
+      a2Heading: "Exact Same Accuracy. Nearly 2× the Rounds and 1.8× the Cost.",
+      a2Lead: "We tested a flagship Gemini model on 83 real multi-step tasks.<br>Press play to watch how three handoff formats race side by side:",
+      racePlay: "▶ Play Execution Race",
+      raceReplay: "↻ Replay Race",
+      raceRunning: "⏳ Racing…",
+      raceLegend: "Each block = one round · 🔍 = one tool call (illustrative; finish numbers are measured 83-task averages)",
+      lane_plain: "Plain Text Handoff",
+      lane_grouped: "Grouped Tool History (Even 1 Pair!)",
+      lane_serial: "One-by-One Tool History (Default Log Format)",
+      ctx_plain: "Context: Plain text summary",
+      ctx_grouped: "History: [🔍] [🔍] [🔍+🔍] [🔍] ← just 1 pair grouped",
+      ctx_serial: "History: [🔍] [🔍] [🔍] [🔍] [🔍] ← 5 separate single turns",
+      mRounds: "Rounds",
+      mCost: "Reading cost",
+      mAcc: "Accuracy",
+      tokensNote: "≈ {k} tokens / task",
+      blockDone: "✅ Answer",
+      blockDoneSerial: "✅ Answer · ⚠️ 5 timeouts",
+      laneFinished: "🏁 Done",
+      laneStill: "⏳ Still one at a time…",
+      laneWaiting: "On the start line",
+      timeouts0: "0 timeouts",
+      timeouts5: "5 tasks hit the round limit",
+      roundsSuffix: " rounds",
+      nearly2x: "~2×",
+
+      twistTitle: "🤯 The Twist: It Didn't Make More Calls — It Stopped Batching Them!",
+      twistLeftLabel: "Grouped tool history",
+      twistLeftCalls: "<b>7.1</b> calls on average",
+      twistLeftRounds: "→ just <b>3.2</b> rounds",
+      twistRightLabel: "One-by-one tool history",
+      twistRightCalls: "<b>6.4</b> calls (FEWER!)",
+      twistRightRounds: "→ yet <b>5.8</b> rounds",
+      twistWhy: "One-by-one turns teach the model to call ~1.3 tools per round instead of ~3.2. More rounds means re-reading a growing conversation each time — ~1.8× the reading for zero accuracy gain.",
+
+      cliffShow: "See the “Cliff” Across All 7 Conditions ↓",
+      cliffHide: "Hide the cliff chart ↑",
+      cliffTitle: "Average rounds for 7 handoff formats (83 tasks)",
+      cliff1: "Plain Text (Standard)",
+      cliff2: "Plain Text (Question First)",
+      cliff3: "Plain Text (+ Tool List)",
+      cliff4: "History (All Grouped)",
+      cliff5: "History (1 Late Pair Grouped)",
+      cliff6: "History (1 Early Pair Grouped)",
+      cliff7: "History (All One-by-One)",
+      cliffJump: "Cliff!",
+      cliffCap: "Six formats stay flat at 3.0–3.4 rounds — then pure one-by-one history leaps to 5.8 rounds.<br>Reading cost rises ~1.8×, accuracy stays at 70%, and 5 tasks hit the round limit.",
+
+      a3Kicker: "ACT 3 · HOW TO FIX IT",
+      a3Heading: "No Retraining Needed. Simple Handoff Fixes Beat Complex Model Surgery.",
+      a3Lead: "Since the bottleneck lies in how memory is handed over, we compared simple handoff fixes against complex internal steering of the model:",
+      fixTabA: "Fix 1: Add a 1-Line Receipt",
+      fixTabB: "Fix 2: Plain Text vs Internal Attention Surgery",
+      fixATitle: "One Receipt Line Cuts Redundant Searches by 89%",
+      fixASub: "One open model (Ministral-3) · 120 real long-chat memory questions",
+      fixARow1: "Plain text only",
+      fixARow2: "Plain text + 1-line receipt",
+      fixASearches: "extra searches",
+      fixAScore: "Score",
+      fixAEqual: "matches the 80 / 120 with tools switched off",
+      fixAZero: "0 forced cut-offs",
+      fixANote: "Note: A promising training-free design principle — highly effective on models that heed textual receipts, though sensitivity varies across model families.",
+      fixBTitle: "Plain Text Beats Internal Attention Surgery",
+      fixBSub: "47 memory questions never seen during tuning · two open-model families · correct, grounded answers",
+      modelBoth: "Compare Both",
+      armSerial: "Step-by-step history (as is)",
+      armSurgery: "Internal attention steering (edit attention heads)",
+      armPlain: "Plain text handoff (zero model changes)",
+      winner: "🏆 Winner",
+      fixBCap: "Targeted attention surgery is hard to deploy and brittle across model families. Simply switching the handoff to plain text wins on both.",
+
+      tkLabel: "ONE-LINE TAKEAWAY",
+      tkQuote: "Separate the record of what was searched from the demonstration of how to search.",
+      pr1Title: "Prefer Plain-Text Evidence Handoff",
+      pr1Body: "Hand over retrieved facts as clean text instead of verbose tool logs — faster, cheaper, and often more accurate.",
+      pr2Title: "Include a 1-Line “Already Checked” Receipt",
+      pr2Body: "Tell the model what was already searched so it stops redundant re-fetching — without demonstrating tool syntax.",
+      pr3Title: "If Keeping Tool Logs, Group Past Calls",
+      pr3Body: "Merging even a single pair of past calls breaks the one-at-a-time imitation trap and cuts rounds nearly in half.",
+      footNote: "Note: All reported measurements come from controlled evaluations across commercial and open-weight models; the Kyoto trip scenario is an original synthetic illustration. Pure static site, works offline.",
+      backTop: "↑ Back to top"
+    }
   };
 
-  function icon(name, cls) {
-    var body = ICONS[name] || ICONS.info;
-    return (
-      '<svg class="icon' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      body + "</svg>"
-    );
-  }
+  /* ------------------------------------------------------------------ *
+   * 2. Verified display constants (rounded)
+   * ------------------------------------------------------------------ */
+  var SIGNALS = {
+    plain:   { checked: 20, habit: 55, tone: "amber" },
+    receipt: { checked: 92, habit: 8,  tone: "emerald" },
+    serial:  { checked: 45, habit: 90, tone: "terra" }
+  };
 
-  function tile(name, tone) {
-    return '<span class="icon-tile' + (tone ? " tone-" + tone : "") + '">' + icon(name) + "</span>";
-  }
+  var FLIP = [
+    { model: "Mistral-Nemo", tool: 72, chat: -33 },
+    { model: "xLAM-2",       tool: 65, chat: -41 }
+  ];
 
-  /* ------------------------------------------------------------------ utils */
-  function t(v) {
-    if (v === null || v === undefined) return "";
-    if (typeof v === "string" || typeof v === "number") return String(v);
-    var s = v[state.lang];
-    return s === undefined ? "" : s;
-  }
+  var DOUBLE = [95, 12, 60]; // of 120
 
+  var LANES = [
+    { id: "plain",   tone: "emerald", beats: [3, 3, "done"],         rounds: "3.0", cost: 1.0, tokens: "15.0k", acc: "70%", timeouts: 0 },
+    { id: "grouped", tone: "indigo",  beats: [3, 3, "done"],         rounds: "3.3", cost: 1.2, tokens: "17.6k", acc: "71%", timeouts: 0 },
+    { id: "serial",  tone: "terra",   beats: [1, 1, 1, 1, 1, "done"], rounds: "5.8", cost: 1.8, tokens: "27.7k", acc: "70%", timeouts: 5 }
+  ];
+  var RACE_BEATS = 6;
+  var BEAT_MS = 700;
+  var COST_SCALE = 2.0; // meter full width = 2.0x
+
+  var CLIFF = [
+    { key: "cliff1", v: 3.0, tone: "emerald" },
+    { key: "cliff2", v: 3.0, tone: "emerald" },
+    { key: "cliff3", v: 3.0, tone: "emerald" },
+    { key: "cliff4", v: 3.2, tone: "indigo" },
+    { key: "cliff5", v: 3.3, tone: "indigo" },
+    { key: "cliff6", v: 3.4, tone: "indigo" },
+    { key: "cliff7", v: 5.8, tone: "terra" }
+  ];
+  var CLIFF_MAX = 6.8;
+
+  var RECEIPT_FIX = { before: 129, after: 14, scoreBefore: 77, scoreAfter: 80, total: 120 };
+
+  var SURGERY = {
+    nemo:  { name: "Mistral-Nemo (12B)", serial: 1, surgery: 17, plain: 24 },
+    llama: { name: "Llama-3.1 (8B)",     serial: 5, surgery: 11, plain: 21 }
+  };
+  var SURGERY_TOTAL = 47;
+
+  /* ------------------------------------------------------------------ *
+   * 3. State
+   * ------------------------------------------------------------------ */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var state = {
+    lang: "zh",
+    mode: "receipt",
+    raceBeat: reduceMotion ? RACE_BEATS : 0,
+    racing: false,
+    racePlayed: reduceMotion,
+    cliffOpen: false,
+    fix: "receipt",
+    surgeryModel: "both"
+  };
+  var raceTimer = null;
+
+  function tr(key) {
+    var d = CONTENT[state.lang] || CONTENT.zh;
+    return d[key] != null ? d[key] : (CONTENT.zh[key] != null ? CONTENT.zh[key] : key);
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function rich(v) {
-    return esc(t(v))
-      .replace(/\*\*(.+?)\*\*/g, '<strong class="hl">$1</strong>')
-      .replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>");
-  }
-
-  function fill(str, map) {
-    return String(str).replace(/\{(\w+)\}/g, function (_, k) {
-      return map[k] !== undefined ? map[k] : "";
-    });
-  }
-
-  function pct(v, total) {
-    return ((v / total) * 100).toFixed(1) + "%";
-  }
-
-  function signed(n) {
-    var s = Math.abs(n).toFixed(1);
-    return n > 0 ? "+" + s : n < 0 ? MINUS + s : s;
-  }
-
-  function fmtInt(n) {
-    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  }
-
-  function pctW(v, max) {
-    return Math.max(0, Math.min(100, (v / max) * 100)).toFixed(2) + "%";
-  }
-
-  function find(list, key) {
-    return list.filter(function (x) {
-      return x.key === key;
-    })[0];
-  }
-
-  function arrow(dir) {
-    if (dir === "up") return '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 L8.5 6 H6 V8.5 H4 V6 H1.5 Z" fill="currentColor"/></svg>';
-    return '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5 L1.5 4 H4 V1.5 H6 V4 H8.5 Z" fill="currentColor"/></svg>';
-  }
-
-  function deltaChip(text, dir, tone) {
-    return '<span class="delta tone-' + tone + '">' + arrow(dir) + esc(text) + "</span>";
-  }
-
-  function seg(id, key, current, options) {
-    return (
-      '<div class="seg" role="group">' +
-      options
-        .map(function (o) {
-          return (
-            '<button type="button" data-w="' + id + '" data-key="' + key + '" data-val="' + esc(o.key) + '" aria-pressed="' +
-            (o.key === current ? "true" : "false") + '">' + (o.icon ? icon(o.icon, "icon-sm") : "") + "<span>" + esc(t(o.label)) + "</span></button>"
-          );
-        })
-        .join("") +
-      "</div>"
-    );
-  }
-
-  function controlGroup(label, html) {
-    return '<div class="control-group"><span class="control-label">' + esc(t(label)) + "</span>" + html + "</div>";
-  }
-
-  function countValue(v, max) {
-    return '<span class="num">' + v + "/" + max + '</span><small class="num">' + pct(v, max) + "</small>";
-  }
-
-  function barRow(o) {
-    return (
-      '<div class="bar-row">' +
-      '<div class="bar-label">' + o.label + "</div>" +
-      '<div class="bar-track"><span class="bar-fill' + (o.tone ? " tone-" + o.tone : "") + '" data-k="' + o.k + '" style="--w:' + pctW(o.v, o.max) + '"></span></div>' +
-      '<div class="bar-value">' + (o.value || countValue(o.v, o.max)) + "</div>" +
-      "</div>"
-    );
-  }
-
-  /* --------------------------------------------- animated DOM swap helpers */
-  function zeroStyle(s) {
-    return String(s || "").replace(/(--(?:w|h)\s*:\s*)[^;]+/g, "$10%");
-  }
-
-  function swap(container, html) {
-    var prev = {};
-    var nodes = container.querySelectorAll("[data-k]");
-    for (var i = 0; i < nodes.length; i++) {
-      prev[nodes[i].getAttribute("data-k")] = { style: nodes[i].getAttribute("style") || "", cls: nodes[i].getAttribute("class") || "" };
-    }
-    container.innerHTML = html;
-    var targets = [];
-    var fresh = container.querySelectorAll("[data-k]");
-    for (var j = 0; j < fresh.length; j++) {
-      var el = fresh[j];
-      var target = { style: el.getAttribute("style") || "", cls: el.getAttribute("class") || "" };
-      var from = prev[el.getAttribute("data-k")];
-      if (from) {
-        el.setAttribute("style", from.style);
-        el.setAttribute("class", from.cls);
-      } else {
-        el.setAttribute("style", el.getAttribute("data-from") || zeroStyle(target.style));
-      }
-      targets.push([el, target]);
-    }
-    void container.offsetWidth;
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        targets.forEach(function (p) {
-          p[0].setAttribute("style", p[1].style);
-          p[0].setAttribute("class", p[1].cls);
-        });
+  /* Bars: set data-w, then grow on next frame (or instantly). */
+  function growBars(root) {
+    var bars = $all("[data-w]", root);
+    if (!bars.length) return;
+    var apply = function () {
+      bars.forEach(function (b) {
+        var prop = b.getAttribute("data-prop") || "width";
+        b.style[prop] = b.getAttribute("data-w");
       });
-    });
-  }
-
-  function replay(container) {
-    var nodes = container.querySelectorAll("[data-k]");
-    var targets = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var s = el.getAttribute("style") || "";
-      targets.push([el, s]);
-      el.setAttribute("style", (el.getAttribute("data-from") || zeroStyle(s)) + ";transition:none");
-    }
-    void container.offsetWidth;
-    window.requestAnimationFrame(function () {
-      targets.forEach(function (p) {
-        p[0].setAttribute("style", p[1]);
-      });
-    });
-  }
-
-  /* ---------------------------------------------------------- widget types */
-  var R = {};
-
-  /* Tabs container: one figure, several comparisons */
-  R.tabs = {
-    init: function (w) {
-      return { tab: w.tabs[0].key };
-    },
-    parts: function (w, id, st) {
-      var tab = find(w.tabs, st.tab);
-      var innerId = id + "-" + tab.key;
-      WIDGETS[innerId] = { def: tab.widget, parent: id };
-      var p = parts(tab.widget, innerId);
-      return {
-        controls: controlGroup(D.ui.view, seg(id, "tab", st.tab, w.tabs)) + p.controls,
-        canvas: (tab.widget.caption ? '<p class="tab-caption">' + esc(t(tab.widget.caption)) + "</p>" : "") + p.canvas,
-        foot: p.foot
-      };
-    }
-  };
-
-  /* Step 1 · grading audit grid with a real example */
-  R.grading = {
-    init: function (w) {
-      return { mode: w.modes[0].key };
-    },
-    controls: function (w, id, st) {
-      return controlGroup(w.control_label, seg(id, "mode", st.mode, w.modes));
-    },
-    canvas: function (w, id, st) {
-      var mode = find(w.modes, st.mode);
-      var falseSet = {};
-      for (var f = 0; f < w.false_pass; f++) {
-        falseSet[Math.floor(((f + 0.5) * w.total) / w.false_pass + ((f * 7) % 5) - 2)] = true;
-      }
-      var cells = "";
-      for (var i = 0; i < w.total; i++) cells += '<i class="' + (falseSet[i] ? "is-false" : "") + '" style="--d:' + (i % 30) + '"></i>';
-      var grid =
-        '<div class="waffle mode-' + st.mode + '" data-k="waffle" role="img" aria-label="' + esc(mode.big) + '">' + cells + "</div>" +
-        '<div class="legend"><span><i></i>' + esc(t(w.legend_real)) + "</span>" +
-        (st.mode === "grounded" ? '<span><i class="sw-false"></i>' + esc(t(w.legend_false)) + "</span>" : "") + "</div>";
-      var readout =
-        '<div class="readout"><div class="readout-title">' + esc(t(w.readout_title)) + "</div>" +
-        '<div class="readout-big ' + (st.mode === "grounded" ? "neg" : "") + '">' + esc(mode.big) + "</div>" +
-        '<p class="readout-text">' + esc(t(mode.text)) + "</p>" +
-        (st.mode === "grounded" ? '<p class="note-line">' + icon("shield", "icon-sm") + " " + esc(t(w.audit)) + "</p>" : "") +
-        "</div>";
-      var sp = w.specimen;
-      var specimen =
-        '<div class="specimen"><div class="specimen-head">' + esc(t(sp.title)) + "</div>" +
-        sp.rows
-          .map(function (r) {
-            return (
-              '<div class="specimen-row"><div class="specimen-key">' + icon(r.icon, "icon-sm") + "<span>" + esc(t(r.key)) +
-              '</span></div><div class="specimen-val">' + rich(r.val) + "</div></div>"
-            );
-          })
-          .join("") +
-        '<div class="specimen-row is-verdict"><div class="specimen-key">' + icon("shield", "icon-sm") + "<span>" + esc(t(w.control_label)) +
-        '</span></div><div class="badge-row"><span class="badge ' + mode.verdict.tone + '" data-k="verdict">' + esc(t(mode.verdict.label)) + "</span></div></div>" +
-        "</div>";
-      return '<div class="waffle-wrap"><div>' + grid + "</div>" + readout + "</div>" + specimen;
-    }
-  };
-
-  /* Step 1 · capacity bug */
-  R.cap = {
-    init: function (w) {
-      return { mode: w["default"] };
-    },
-    controls: function (w, id, st) {
-      return controlGroup(w.control_label, seg(id, "mode", st.mode, w.modes));
-    },
-    canvas: function (w, id, st) {
-      var capX = pctW(w.cap, w.axis_max);
-      var unit = t(w.unit);
-      var rows = w.scenarios
-        .map(function (s, i) {
-          var v = s[st.mode];
-          var over = v > w.cap;
-          var ratio = over ? " · " + (v / w.cap).toFixed(2) + "×" : "";
-          return (
-            '<div class="cap-row"><div class="bar-label">' + esc(t(s.label)) + "</div>" +
-            '<div class="cap-track"><span class="cap-fill' + (over ? " over" : "") + '" data-k="cap-' + i + '" style="--w:' + pctW(v, w.axis_max) +
-            ";--cap-at:" + ((w.cap / v) * 100).toFixed(2) + '%"></span><span class="cap-line" style="--x:' + capX + '"></span>' +
-            (i === 0 ? '<span class="cap-line-label" style="--x:' + capX + '">' + esc(t(w.cap_label)) + "</span>" : "") +
-            '</div><div class="bar-value"><span class="num">' + fmtInt(v) + "</span><small>" + esc(unit) + esc(ratio) + "</small></div></div>"
-          );
-        })
-        .join("");
-      var r = w.results[st.mode];
-      var cells =
-        '<div class="result-flip">' +
-        '<div class="flip-cell"><div class="readout-title">' + esc(t(w.improved_label)) + '</div><div class="readout-big rise">' + pct(r.improved, w.total) +
-        '</div><p class="readout-text num">' + r.improved + "/" + w.total + "</p></div>" +
-        '<div class="flip-cell"><div class="readout-title">' + esc(t(w.basic_label)) + '</div><div class="readout-big rise">' + pct(r.basic, w.total) +
-        '</div><p class="readout-text num">' + r.basic + "/" + w.total + "</p></div>" +
-        '<div class="flip-cell is-verdict"><div class="readout-title">' + esc(t(w.verdict_label)) + '</div><div class="readout-big rise">' + esc(r.delta) +
-        '</div><p class="readout-text">' + esc(t(r.verdict)) + "</p></div></div>";
-      var legend =
-        '<div class="legend"><span><i style="background:var(--accent-2)"></i>' + esc(t(w.legend_len)) + '</span><span><i class="sw-neg"></i>' +
-        esc(t(w.over_label)) + '</span><span><i class="sw-line"></i>' + esc(t(w.cap_label)) + "</span></div>";
-      return '<div class="cap-chart" style="margin-top:18px">' + rows + "</div>" + legend + cells;
-    },
-    foot: function (w) {
-      return esc(t(w.foot));
-    }
-  };
-
-  /* Step 2 · fine-tuning vs lookup help */
-  R.method_compare = {
-    init: function (w) {
-      return { opt: w["default"] };
-    },
-    canvas: function (w, id, st) {
-      var cur = find(w.options, st.opt);
-      var cards =
-        '<div class="option-cards" role="group">' +
-        w.options
-          .map(function (o) {
-            return (
-              '<button type="button" class="option-card" data-w="' + id + '" data-key="opt" data-val="' + o.key + '" aria-pressed="' + (o.key === st.opt) + '">' +
-              tile(o.icon, o.tone) + '<span class="opt-name">' + esc(t(o.name)) + '</span><span class="opt-desc">' + esc(t(o.desc)) + "</span></button>"
-            );
-          })
-          .join("") +
-        "</div>";
-      var metrics =
-        '<div class="metric-pair">' +
-        w.metrics
-          .map(function (m, mi) {
-            return (
-              '<div class="metric-col"><h4>' + esc(t(m.label)) + '</h4><p class="metric-sub">' + esc(t(m.sub)) + '</p><div class="mini-bars">' +
-              w.options
-                .map(function (o) {
-                  var v = m.values[o.key];
-                  var on = o.key === st.opt;
-                  return (
-                    '<div class="mini-bar' + (on ? " is-on" : "") + '"><span>' + esc(t(o.name)) + '</span><div class="bar-track"><span class="bar-fill tone-' +
-                    (on ? o.tone : "muted") + '" data-k="m' + mi + "-" + o.key + '" style="--w:' + pctW(v, m.max) + '"></span></div><span class="bar-value">' +
-                    countValue(v, m.max) + "</span></div>"
-                  );
-                })
-                .join("") +
-              "</div></div>"
-            );
-          })
-          .join("") +
-        "</div>";
-      var verdict = '<div class="verdict-line tone-' + cur.tone + '">' + icon(cur.icon, "icon-sm") + "<span>" + esc(t(cur.verdict)) + "</span></div>";
-      return cards + metrics + verdict;
-    }
-  };
-
-  /* Step 2 · scaling the model vs looking things up for it */
-  R.scale = {
-    init: function (w) {
-      return { store: w["default"] };
-    },
-    controls: function (w, id, st) {
-      return controlGroup(w.control_label, seg(id, "store", st.store, w.stores));
-    },
-    canvas: function (w, id, st) {
-      var s = find(w.stores, st.store);
-      var total = w.total;
-      var groups = s.models
-        .map(function (m, i) {
-          var d = ((m.help - m.self) / total) * 100;
-          return (
-            '<div class="model-group"><div class="model-group-head"><strong>' + esc(m.name) + "</strong>" +
-            (m.lookups !== null ? '<span class="muted-chip">' + icon("search", "icon-xs") + esc(fill(t(w.lookups_label), { n: m.lookups })) + "</span>" : "") +
-            deltaChip(signed(d) + " pp", "up", "pos") + "</div>" +
-            barRow({ k: "s" + i + "a", label: esc(t(s.self_label)), v: m.self, max: total, tone: "muted" }) +
-            barRow({ k: "s" + i + "b", label: esc(t(s.help_label)), v: m.help, max: total, tone: "pos" }) +
-            "</div>"
-          );
-        })
-        .join("");
-      return '<div class="model-groups">' + groups + '</div><p class="verdict-line tone-pos">' + icon("expand", "icon-sm") + "<span>" + esc(t(s.note)) + "</span></p>";
-    }
-  };
-
-  /* Step 3 · four-family reversal */
-  function slopeSvg(m, total, w) {
-    var top = 55;
-    var y = function (v) {
-      return (100 - (v / top) * 78).toFixed(1);
     };
-    var up = m.assisted >= m.bare;
-    var col = up ? "var(--pos)" : "var(--neg)";
-    var y1 = y(m.bare);
-    var y2 = y(m.assisted);
-    return (
-      '<svg class="slope" viewBox="0 0 200 124" aria-hidden="true">' +
-      '<line class="sl-axis" x1="40" y1="14" x2="40" y2="104"/><line class="sl-axis" x1="160" y1="14" x2="160" y2="104"/>' +
-      '<line class="sl-line" x1="40" y1="' + y1 + '" x2="160" y2="' + y2 + '" stroke="' + col + '"/>' +
-      '<circle class="sl-dot" cx="40" cy="' + y1 + '" r="5" fill="var(--muted-bar)"/><circle class="sl-dot" cx="160" cy="' + y2 + '" r="5" fill="' + col + '"/>' +
-      '<text x="40" y="' + (y1 - 10) + '" text-anchor="middle">' + pct(m.bare, total) + "</text>" +
-      '<text x="160" y="' + (y2 - 10) + '" text-anchor="middle">' + pct(m.assisted, total) + "</text>" +
-      '<text class="sl-cap" x="40" y="120" text-anchor="middle">' + esc(t(w.axis_left)) + "</text>" +
-      '<text class="sl-cap" x="160" y="120" text-anchor="middle">' + esc(t(w.axis_right)) + "</text></svg>"
-    );
+    // Flush layout so the CSS transition starts from the current width, then apply.
+    void root.offsetWidth;
+    apply();
+  }
+  function isRevealed(el) {
+    var host = el.closest("[data-reveal]");
+    return !host || host.classList.contains("is-visible");
   }
 
-  function waffle44(v) {
-    return (
-      '<div class="split split-2">' +
-      v.panels
-        .map(function (ph) {
-          var cells = [];
-          ph.segments.forEach(function (sg) {
-            for (var i = 0; i < sg.n; i++) cells.push('<i class="c-' + sg.tone + '" style="--d:' + (cells.length % 22) + '"></i>');
-          });
-          return (
-            '<div class="readout"><div class="readout-title">' + esc(t(ph.label)) + '</div><div class="readout-big">' + esc(ph.big) + "</div>" +
-            '<div class="waffle waffle-44" style="margin-top:12px">' + cells.join("") + '</div><div class="legend">' +
-            ph.segments
-              .map(function (sg) {
-                return '<span><i class="sw-' + sg.tone + '"></i>' + esc(t(sg.label)) + " · " + sg.n + "</span>";
-              })
-              .join("") +
-            "</div></div>"
-          );
-        })
-        .join("") +
-      "</div>"
-    );
+  /* ------------------------------------------------------------------ *
+   * 4. Static text
+   * ------------------------------------------------------------------ */
+  function renderStatic() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    document.title = tr("docTitle");
+    $all("[data-i18n]").forEach(function (el) {
+      el.innerHTML = tr(el.getAttribute("data-i18n"));
+    });
+    $all(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang));
+    });
   }
 
-  R.reversal = {
-    init: function (w) {
-      return { view: w["default"] };
-    },
-    controls: function (w, id, st) {
-      return controlGroup(w.control_label, seg(id, "view", st.view, w.views));
-    },
-    canvas: function (w, id, st) {
-      var total = w.total;
-      var cards =
-        '<div class="family-grid">' +
-        w.models
-          .map(function (m) {
-            var d = m.assisted - m.bare;
-            var up = d >= 0;
-            return (
-              '<div class="family-card' + (m.focus ? " is-focus" : "") + '"><div class="fc-head">' + tile(m.icon, up ? "" : "neg") +
-              '<div><div class="fc-name">' + esc(m.name) + '</div><div class="fc-type">' + esc(t(m.type)) + "</div></div></div>" +
-              slopeSvg(m, total, w) +
-              '<div class="fc-foot">' + deltaChip(signed((d / total) * 100) + " pp", up ? "up" : "down", up ? "pos" : "neg") + "<span>" + esc(t(m.foot)) + "</span></div></div>"
-            );
-          })
-          .join("") +
-        "</div>";
-      var v = find(w.views, st.view);
-      var panel;
-      if (v.kind === "waffle") {
-        panel = waffle44(v);
-      } else {
-        panel =
-          '<div class="split split-2">' +
-          v.groups
-            .map(function (g, gi) {
-              var d = g.rows[1].v - g.rows[0].v;
-              var good = g.good === "up" ? d >= 0 : d <= 0;
-              return (
-                '<div class="readout"><div class="bar-group-title"><span>' + esc(t(g.title)) + "</span>" +
-                deltaChip(signed((d / g.max) * 100) + " pp", d >= 0 ? "up" : "down", good ? "pos" : "neg") + '</div><div class="bars">' +
-                g.rows
-                  .map(function (r, ri) {
-                    return barRow({ k: "r" + gi + "-" + ri, label: esc(t(r.label)), v: r.v, max: g.max, tone: r.tone });
-                  })
-                  .join("") +
-                "</div></div>"
-              );
-            })
-            .join("") +
+  /* ------------------------------------------------------------------ *
+   * 5. Act 1 — playground
+   * ------------------------------------------------------------------ */
+  function factCard(n) {
+    return '<div class="fact"><span class="fact-n">' + n + "</span>" + esc(tr("fact" + n)) + "</div>";
+  }
+
+  function renderPlayground(animate) {
+    var mode = state.mode;
+    $all("#pg-tabs .tab").forEach(function (b) {
+      var on = b.getAttribute("data-mode") === mode;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+
+    var html = "";
+    if (mode === "serial") {
+      html += '<div class="wrapper wrapper-serial">';
+      for (var i = 1; i <= 3; i++) {
+        html += '<div class="turn">' +
+          '<div class="turn-call"><span class="mono">' + esc(tr("callWord")) + esc(tr("call" + i)) + "</span></div>" +
+          '<div class="turn-ret"><span class="ret-word">' + esc(tr("returnWord")) + "</span>" + factCard(i) + "</div>" +
           "</div>";
       }
-      return cards + '<div class="zoom-panel">' + panel + '<p class="verdict-line tone-neg">' + icon("bolt", "icon-sm") + "<span>" + esc(t(v.note)) + "</span></p></div>";
-    },
-    foot: function (w) {
-      return esc(t(w.foot));
+      html += "</div>";
+    } else {
+      html += '<div class="wrapper wrapper-' + mode + '">';
+      if (mode === "receipt") {
+        html += '<div class="receipt-line">' + esc(tr("receiptLine")) + "</div>";
+      }
+      html += '<div class="notes"><span class="notes-label mono">' + esc(tr("notesLabel")) + "</span>" +
+        factCard(1) + factCard(2) + factCard(3) + "</div></div>";
     }
-  };
+    html += '<div class="q-line mono">' + esc(tr("questionLine")) + "</div>";
+    var prompt = $("#pg-prompt");
+    prompt.innerHTML = html;
 
-  /* Step 4 · five-level ladder */
-  R.ladder = {
-    init: function (w) {
-      return { view: w["default"] };
-    },
-    controls: function (w, id, st) {
-      return controlGroup(w.control_label, seg(id, "view", st.view, w.views));
-    },
-    canvas: function (w, id, st) {
-      var total = w.total;
-      return (
-        '<div class="ladder">' +
-        w.levels
-          .map(function (lv, i) {
-            var cell;
-            if (st.view === "acc") {
-              cell =
-                '<div class="bar-row"><div class="bar-track"><span class="bar-fill tone-' + lv.tone + '" data-k="ld' + i + '" style="--w:' + pctW(lv.v, total) +
-                '"></span></div><div class="bar-value">' + countValue(lv.v, total) + "</div></div>";
-            } else {
-              cell =
-                '<div class="req-grid">' +
-                ["writer", "retrieval", "input"]
-                  .map(function (k, j) {
-                    var r = lv.req[k];
-                    return (
-                      '<div class="req' + (r.tone ? " tone-" + r.tone : "") + '" style="animation-delay:' + (i * 40 + j * 30) + 'ms"><b>' + esc(t(w.req_labels[k])) + "</b>" +
-                      esc(t(r.text)) + "</div>"
-                    );
-                  })
-                  .join("") +
-                "</div>";
-            }
-            return (
-              '<div class="ladder-row' + (lv.key ? " is-key" : "") + '">' + tile(lv.icon, lv.key ? "pos" : "") +
-              '<div class="ladder-name">' + esc(t(lv.name)) + "<small>" + esc(t(lv.sub)) + '</small></div><div class="ladder-cell">' + cell + "</div></div>"
-            );
-          })
-          .join("") +
-        "</div>"
-      );
-    },
-    foot: function (w) {
-      return esc(t(w.foot));
+    var s = SIGNALS[mode];
+    var sig = $("#pg-signals");
+    sig.innerHTML =
+      '<div class="sig sig-emerald"><div class="sig-top"><span>' + esc(tr("sigChecked")) + '</span><b>' + s.checked + '%</b></div>' +
+      '<div class="sig-track"><span class="sig-fill" style="width:' + (sig.dataset.c || 0) + '%" data-w="' + s.checked + '%"></span></div></div>' +
+      '<div class="sig sig-terra"><div class="sig-top"><span>' + esc(tr("sigHabit")) + '</span><b>' + s.habit + '%</b></div>' +
+      '<div class="sig-track"><span class="sig-fill" style="width:' + (sig.dataset.h || 0) + '%" data-w="' + s.habit + '%"></span></div></div>' +
+      '<p class="verdict verdict-' + s.tone + '">' + esc(tr("verdict_" + mode)) + "</p>";
+    sig.dataset.c = s.checked;
+    sig.dataset.h = s.habit;
+    growBars(sig);
+
+    var isAnswer = mode === "receipt";
+    $("#pg-response").innerHTML =
+      '<div class="bubble bubble-' + s.tone + '">' +
+      '<span class="status status-' + s.tone + '">' + esc(tr("status_" + mode)) + "</span>" +
+      '<p class="thought">' + esc(tr("thought_" + mode)) + "</p>" +
+      '<div class="next"><span class="next-label">' + esc(tr(isAnswer ? "answerLabel" : "actionLabel")) + "</span>" +
+      '<span class="next-chip ' + (isAnswer ? "chip-answer" : "chip-action mono") + '">' + esc(tr("action_" + mode)) + "</span></div>" +
+      "</div>";
+
+    if (animate && !reduceMotion) {
+      [prompt, $("#pg-response")].forEach(function (el) {
+        el.classList.remove("swap-in");
+        void el.offsetWidth;
+        el.classList.add("swap-in");
+      });
     }
-  };
-
-  /* ------------------------------------------------------ widget lifecycle */
-  function widgetState(id, w) {
-    if (!state.w[id]) state.w[id] = R[w.type].init(w);
-    return state.w[id];
   }
 
-  function parts(w, id) {
-    var r = R[w.type];
-    var st = widgetState(id, w);
-    if (r.parts) return r.parts(w, id, st);
-    return {
-      controls: r.controls ? r.controls(w, id, st) : "",
-      canvas: r.canvas(w, id, st),
-      foot: r.foot ? r.foot(w) : ""
+  /* Act 1B */
+  function renderFlip() {
+    var html = '<div class="flip-axis"><span>' + esc(tr("flipLess")) + "</span><span>" + esc(tr("flipMore")) + "</span></div>";
+    FLIP.forEach(function (m) {
+      html += '<div class="flip-model"><span class="flip-name">' + esc(m.model) + "</span>";
+      [["taskTool", m.tool], ["taskChat", m.chat]].forEach(function (r) {
+        var v = r[1], pos = v > 0;
+        var label = (pos ? "+" : "−") + Math.abs(v) + tr("ptsUnit");
+        var w = (Math.abs(v) / 76 * 50).toFixed(1) + "%";
+        html += '<div class="flip-row">' +
+          '<span class="flip-task">' + esc(tr(r[0])) + "</span>" +
+          '<div class="flip-track">' +
+          '<span class="flip-zero"></span>' +
+          '<span class="flip-bar ' + (pos ? "flip-pos" : "flip-neg") + '" data-w="' + w + '"></span>' +
+          '<span class="flip-val ' + (pos ? "val-pos" : "val-neg") + '">' + esc(label) + "</span>" +
+          "</div></div>";
+      });
+      html += "</div>";
+    });
+    var el = $("#flip");
+    el.innerHTML = html;
+    if (isRevealed(el)) growBars(el);
+  }
+
+  function renderDouble() {
+    var nodes = [
+      { key: "dblNode1", v: DOUBLE[0], tone: "amber", unit: "dblUnit" },
+      { key: "dblNode2", v: DOUBLE[1], tone: "emerald", unit: "dblUnit" },
+      { key: "dblNode3", v: DOUBLE[2], tone: "terra", unit: "dblUnit3" }
+    ];
+    var arrows = ["dblArrow1", "dblArrow2"];
+    var html = "";
+    nodes.forEach(function (n, i) {
+      html += '<div class="dbl-node node-' + n.tone + '" style="--d:' + (i * 0.35) + 's">' +
+        '<span class="dbl-label">' + esc(tr(n.key)) + "</span>" +
+        '<span class="dbl-num"><b>' + n.v + "</b><small> / 120</small></span>" +
+        '<span class="dbl-gauge"><span data-w="' + (n.v / 120 * 100).toFixed(1) + '%"></span></span>' +
+        '<span class="dbl-unit">' + esc(tr(n.unit)) + "</span></div>";
+      if (i < arrows.length) {
+        html += '<div class="dbl-arrow" style="--d:' + (i * 0.35 + 0.18) + 's"><span>' + esc(tr(arrows[i])) + '</span><i aria-hidden="true">→</i></div>';
+      }
+    });
+    var el = $("#dbl");
+    el.innerHTML = html;
+    if (isRevealed(el)) growBars(el);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. Act 2 — execution race
+   * ------------------------------------------------------------------ */
+  function shownBlocks(lane, beat) { return Math.min(beat, lane.beats.length); }
+
+  function blockHTML(lane, idx, pop) {
+    var b = lane.beats[idx];
+    var cls = "rblock rb-" + lane.tone + (pop ? " pop" : "");
+    if (b === "done") {
+      var txt = lane.timeouts ? tr("blockDoneSerial") : tr("blockDone");
+      return '<span class="' + cls + ' rb-done"><i class="rb-n">' + (idx + 1) + "</i>" + esc(txt) + "</span>";
+    }
+    var icons = "";
+    for (var k = 0; k < b; k++) icons += '<i class="call">🔍</i>';
+    return '<span class="' + cls + '"><i class="rb-n">' + (idx + 1) + "</i>" + icons + "</span>";
+  }
+
+  function laneStatus(lane, beat) {
+    var n = shownBlocks(lane, beat);
+    if (n === 0) return { cls: "st-wait", text: tr("laneWaiting") };
+    if (n >= lane.beats.length) return { cls: "st-done", text: tr("laneFinished") };
+    var othersDone = LANES.some(function (l) { return l !== lane && shownBlocks(l, beat) >= l.beats.length; });
+    if (othersDone) return { cls: "st-still", text: tr("laneStill") };
+    return { cls: "st-run", text: "…" };
+  }
+
+  function buildLanes() {
+    var html = "";
+    LANES.forEach(function (lane) {
+      html += '<div class="lane lane-' + lane.tone + '" data-lane="' + lane.id + '">' +
+        '<div class="lane-head">' +
+          '<span class="lane-name">' + esc(tr("lane_" + lane.id)) + "</span>" +
+          '<span class="lane-ctx mono">' + esc(tr("ctx_" + lane.id)) + "</span>" +
+          '<span class="lane-status"></span>' +
+        "</div>" +
+        '<div class="lane-body">' +
+          '<div class="lane-track"><div class="blocks"></div></div>' +
+          '<div class="lane-metrics">' +
+            '<div class="metric m-rounds"><span class="m-label">' + esc(tr("mRounds")) + '</span><b class="m-val mono"></b></div>' +
+            '<div class="metric m-cost"><span class="m-label">' + esc(tr("mCost")) + '</span><b class="m-val mono"></b>' +
+              '<span class="meter"><span class="meter-fill"></span></span>' +
+              '<small class="m-note">' + esc(tr("tokensNote").replace("{k}", lane.tokens)) + "</small></div>" +
+            '<div class="metric m-acc"><span class="m-label">' + esc(tr("mAcc")) + '</span><b class="m-val mono"></b>' +
+              '<small class="m-note m-to"></small></div>' +
+          "</div>" +
+        "</div></div>";
+    });
+    $("#lanes").innerHTML = html;
+    updateRace(false);
+  }
+
+  function updateRace(popNew) {
+    var beat = state.raceBeat;
+    LANES.forEach(function (lane) {
+      var root = $('[data-lane="' + lane.id + '"]');
+      if (!root) return;
+      var blocks = $(".blocks", root);
+      var n = shownBlocks(lane, beat);
+      var have = blocks.children.length;
+      if (have > n) { blocks.innerHTML = ""; have = 0; }
+      for (var i = have; i < n; i++) blocks.insertAdjacentHTML("beforeend", blockHTML(lane, i, popNew && !reduceMotion));
+
+      var finished = n >= lane.beats.length;
+      var frac = n / lane.beats.length;
+      root.classList.toggle("is-finished", finished);
+      root.classList.toggle("is-still", !finished && n > 0 && LANES.some(function (l) { return shownBlocks(l, beat) >= l.beats.length; }));
+
+      var st = laneStatus(lane, beat);
+      var stEl = $(".lane-status", root);
+      stEl.className = "lane-status " + st.cls;
+      stEl.textContent = st.text;
+
+      var rv = $(".m-rounds .m-val", root);
+      if (finished) {
+        rv.innerHTML = esc(lane.rounds) + '<small class="unit">' + esc(tr("roundsSuffix")) + "</small>" +
+          (lane.id === "serial" ? '<em class="x2">' + esc(tr("nearly2x")) + "</em>" : "");
+      } else {
+        rv.innerHTML = n === 0 ? "—" : n + '<small class="unit">' + esc(tr("roundsSuffix")) + "</small>";
+      }
+      var costNow = lane.cost * frac;
+      $(".m-cost .m-val", root).textContent = n === 0 ? "—" : (finished ? lane.cost.toFixed(1) : costNow.toFixed(1)) + "×";
+      $(".meter-fill", root).style.width = (costNow / COST_SCALE * 100).toFixed(1) + "%";
+      $(".m-acc .m-val", root).textContent = finished ? lane.acc : "—";
+      $(".m-to", root).textContent = finished ? tr(lane.timeouts ? "timeouts5" : "timeouts0") : "";
+    });
+
+    var btn = $("#race-play");
+    btn.textContent = state.racing ? tr("raceRunning") : (state.racePlayed || state.raceBeat > 0 ? tr("raceReplay") : tr("racePlay"));
+    btn.disabled = state.racing;
+    $("#race").classList.toggle("is-done", state.raceBeat >= RACE_BEATS);
+    $("#twist").classList.toggle("is-lit", state.raceBeat >= RACE_BEATS);
+  }
+
+  function playRace() {
+    if (raceTimer) clearInterval(raceTimer);
+    state.raceBeat = 0;
+    state.racing = true;
+    state.racePlayed = true;
+    updateRace(false);
+    raceTimer = setInterval(function () {
+      state.raceBeat += 1;
+      if (state.raceBeat >= RACE_BEATS) {
+        state.raceBeat = RACE_BEATS;
+        state.racing = false;
+        clearInterval(raceTimer);
+        raceTimer = null;
+      }
+      updateRace(true);
+    }, reduceMotion ? 250 : BEAT_MS);
+  }
+
+  function renderCliff() {
+    var html = "";
+    CLIFF.forEach(function (c, i) {
+      var w = (c.v / CLIFF_MAX * 100).toFixed(1) + "%";
+      html += '<div class="cl-row cl-' + c.tone + '">' +
+        '<span class="cl-label">' + esc(tr(c.key)) + "</span>" +
+        '<div class="cl-track"><span class="cl-bar" data-w="' + w + '" style="transition-delay:' + (i * 60) + 'ms"></span>' +
+        '<b class="cl-val mono">' + c.v.toFixed(1) + "</b>" +
+        (c.tone === "terra" ? '<em class="cl-jump">' + esc(tr("cliffJump")) + "</em>" : "") +
+        "</div></div>";
+    });
+    var el = $("#cliff-chart");
+    el.innerHTML = html;
+    if (state.cliffOpen) growBars(el);
+  }
+
+  function renderCliffToggle() {
+    var btn = $("#cliff-toggle");
+    btn.textContent = state.cliffOpen ? tr("cliffHide") : tr("cliffShow");
+    btn.setAttribute("aria-expanded", String(state.cliffOpen));
+    $("#cliff").hidden = !state.cliffOpen;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. Act 3 — fixes
+   * ------------------------------------------------------------------ */
+  function hbar(label, value, total, tone, extra, isWinner) {
+    var w = (value / total * 100).toFixed(1) + "%";
+    return '<div class="hb hb-' + tone + (isWinner ? " is-winner" : "") + '">' +
+      '<span class="hb-label">' + esc(label) + "</span>" +
+      '<div class="hb-track"><span class="hb-fill" data-w="' + w + '"></span></div>' +
+      '<span class="hb-val"><b>' + value + "</b><small> / " + total + "</small>" +
+      (isWinner ? ' <em class="win">' + esc(tr("winner")) + "</em>" : "") + (extra || "") + "</span></div>";
+  }
+
+  function renderFix() {
+    $all("#fix-tabs button").forEach(function (b) {
+      var on = b.getAttribute("data-fix") === state.fix;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    var f = RECEIPT_FIX, html = "";
+    if (state.fix === "receipt") {
+      var icons = function (n, cls) {
+        var s = "", dots = Math.round(n / 3);
+        for (var i = 0; i < dots; i++) s += '<i class="' + cls + '" style="--i:' + i + '"></i>';
+        return s;
+      };
+      html =
+        '<h3 class="fix-title">' + esc(tr("fixATitle")) + "</h3>" +
+        '<p class="card-sub">' + esc(tr("fixASub")) + "</p>" +
+        '<div class="rf">' +
+          '<div class="rf-row rf-before">' +
+            '<span class="rf-label">' + esc(tr("fixARow1")) + "</span>" +
+            '<div class="rf-meter"><span class="rf-fill" data-w="100%"></span></div>' +
+            '<span class="rf-num"><b>' + f.before + "</b> " + esc(tr("fixASearches")) + "</span>" +
+            '<div class="rf-dots">' + icons(f.before, "sd sd-amber") + "</div>" +
+            '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreBefore + "</b> / " + f.total + "</span>" +
+          "</div>" +
+          '<div class="rf-receipt mono">' + esc(tr("receiptLine")) + "</div>" +
+          '<div class="rf-row rf-after">' +
+            '<span class="rf-label">' + esc(tr("fixARow2")) + "</span>" +
+            '<div class="rf-meter"><span class="rf-fill" data-w="' + (f.after / f.before * 100).toFixed(1) + '%"></span></div>' +
+            '<span class="rf-num"><b>' + f.after + "</b> " + esc(tr("fixASearches")) + ' <em class="drop">−89%</em></span>' +
+            '<div class="rf-dots">' + icons(f.after, "sd sd-emerald") + "</div>" +
+            '<span class="rf-score">' + esc(tr("fixAScore")) + " <b>" + f.scoreAfter + "</b> / " + f.total +
+              ' <em class="eq">' + esc(tr("fixAEqual")) + '</em> <em class="eq">' + esc(tr("fixAZero")) + "</em></span>" +
+          "</div>" +
+        "</div>" +
+        '<p class="note">' + esc(tr("fixANote")) + "</p>";
+    } else {
+      var models = state.surgeryModel === "both" ? ["nemo", "llama"] : [state.surgeryModel];
+      html =
+        '<h3 class="fix-title">' + esc(tr("fixBTitle")) + "</h3>" +
+        '<p class="card-sub">' + esc(tr("fixBSub")) + "</p>" +
+        '<div class="mswitch" role="group">' +
+          ["nemo", "llama", "both"].map(function (m) {
+            var label = m === "both" ? tr("modelBoth") : SURGERY[m].name;
+            return '<button type="button" data-model="' + m + '" aria-pressed="' + (state.surgeryModel === m) + '" class="' + (state.surgeryModel === m ? "is-active" : "") + '">' + esc(label) + "</button>";
+          }).join("") +
+        "</div>" +
+        '<div class="sg-grid' + (models.length > 1 ? " is-two" : "") + '">' +
+          models.map(function (m) {
+            var d = SURGERY[m];
+            return '<div class="sg-model"><h4>' + esc(d.name) + "</h4>" +
+              hbar(tr("armSerial"), d.serial, SURGERY_TOTAL, "terra") +
+              hbar(tr("armSurgery"), d.surgery, SURGERY_TOTAL, "amber") +
+              hbar(tr("armPlain"), d.plain, SURGERY_TOTAL, "emerald", "", true) +
+              "</div>";
+          }).join("") +
+        "</div>" +
+        '<p class="fix-cap">' + esc(tr("fixBCap")) + "</p>";
+    }
+    var el = $("#fix");
+    el.innerHTML = html;
+    if (!reduceMotion) { el.classList.remove("swap-in"); void el.offsetWidth; el.classList.add("swap-in"); }
+    growBars(el);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. Render all (state-preserving) + language
+   * ------------------------------------------------------------------ */
+  function renderAll() {
+    renderStatic();
+    renderPlayground(false);
+    renderFlip();
+    renderDouble();
+    buildLanes();
+    renderCliff();
+    renderCliffToggle();
+    renderFix();
+  }
+
+  function setLang(lang, push) {
+    if (!CONTENT[lang] || lang === state.lang) return;
+    state.lang = lang;
+    try { localStorage.setItem("handoff-demo-lang", lang); } catch (e) { /* storage blocked */ }
+    if (push) {
+      try {
+        var url = new URL(window.location.href);
+        if (lang === "en") url.searchParams.set("lang", "en"); else url.searchParams.delete("lang");
+        history.replaceState(null, "", url.toString());
+      } catch (e) { /* file:// may block replaceState */ }
+    }
+    renderAll();
+  }
+
+  function initialLang() {
+    try {
+      var q = new URLSearchParams(window.location.search).get("lang");
+      if (q === "en" || q === "zh") return q;
+    } catch (e) { /* ignore */ }
+    try {
+      var s = localStorage.getItem("handoff-demo-lang");
+      if (s === "en" || s === "zh") return s;
+    } catch (e) { /* ignore */ }
+    return "zh";
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. Events & observers
+   * ------------------------------------------------------------------ */
+  function bind() {
+    $all(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang"), true); });
+    });
+
+    $("#pg-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mode]");
+      if (!b || b.getAttribute("data-mode") === state.mode) return;
+      state.mode = b.getAttribute("data-mode");
+      renderPlayground(true);
+    });
+    $("#pg-tabs").addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var modes = ["plain", "receipt", "serial"];
+      var i = modes.indexOf(state.mode) + (e.key === "ArrowRight" ? 1 : -1);
+      state.mode = modes[(i + 3) % 3];
+      renderPlayground(true);
+      $('#pg-tabs [data-mode="' + state.mode + '"]').focus();
+    });
+
+    $("#race-play").addEventListener("click", playRace);
+
+    $("#cliff-toggle").addEventListener("click", function () {
+      state.cliffOpen = !state.cliffOpen;
+      renderCliffToggle();
+      if (state.cliffOpen) {
+        $all(".cl-bar", $("#cliff-chart")).forEach(function (b) { b.style.width = "0"; });
+        growBars($("#cliff-chart"));
+      }
+    });
+
+    $("#fix-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-fix]");
+      if (!b || b.getAttribute("data-fix") === state.fix) return;
+      state.fix = b.getAttribute("data-fix");
+      renderFix();
+    });
+    $("#fix").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-model]");
+      if (!b || b.getAttribute("data-model") === state.surgeryModel) return;
+      state.surgeryModel = b.getAttribute("data-model");
+      renderFix();
+    });
+
+    // Scroll progress
+    var bar = $("#progress-bar");
+    var onScroll = function () {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? (h.scrollTop || document.body.scrollTop) / max * 100 : 0) + "%";
     };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
-  function renderFigure(w, id, label, step) {
-    WIDGETS[id] = { def: w, parent: null };
-    var p = parts(w, id);
-    return (
-      '<figure class="figure" id="' + id + '" data-wid="' + id + '">' +
-      '<div class="figure-head">' + tile(step.icon, "accent") + '<div><div class="figure-kicker">' + esc(label) + '</div><h3 class="figure-title">' +
-      esc(t(w.title)) + '</h3><p class="figure-caption">' + esc(t(w.caption)) + "</p></div></div>" +
-      '<div class="figure-controls" data-slot="controls"' + (p.controls ? "" : " hidden") + ">" + p.controls + "</div>" +
-      '<div class="figure-canvas" data-slot="canvas">' + p.canvas + "</div>" +
-      '<div class="figure-foot" data-slot="foot"' + (p.foot ? "" : " hidden") + ">" + (p.foot ? icon("info", "icon-sm") + "<span>" + p.foot + "</span>" : "") + "</div>" +
-      "</figure>"
-    );
-  }
-
-  function updateFigure(id) {
-    var entry = WIDGETS[id];
-    while (entry && entry.parent) {
-      id = entry.parent;
-      entry = WIDGETS[id];
+  function observe() {
+    var reveals = $all("[data-reveal]");
+    if (!("IntersectionObserver" in window)) {
+      reveals.forEach(function (el) { el.classList.add("is-visible"); growBars(el); });
+      return;
     }
-    var fig = document.getElementById(id);
-    if (!entry || !fig) return;
-    var p = parts(entry.def, id);
-    var c = fig.querySelector('[data-slot="controls"]');
-    c.innerHTML = p.controls;
-    c.hidden = !p.controls;
-    swap(fig.querySelector('[data-slot="canvas"]'), p.canvas);
-    var f = fig.querySelector('[data-slot="foot"]');
-    f.innerHTML = p.foot ? icon("info", "icon-sm") + "<span>" + p.foot + "</span>" : "";
-    f.hidden = !p.foot;
+
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-visible");
+          growBars(en.target);
+          revealIO.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    reveals.forEach(function (el) { revealIO.observe(el); });
+
+    var raceIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && !state.racePlayed) {
+          raceIO.disconnect();
+          setTimeout(playRace, 350);
+        }
+      });
+    }, { threshold: 0.45 });
+    if (!reduceMotion) raceIO.observe($("#race"));
+
+    // Scroll-spy
+    var links = $all(".actnav a");
+    var spyIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("data-spy") === en.target.id); });
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    $all("[data-act]").forEach(function (s) { spyIO.observe(s); });
+    var hero = $("#hero");
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) links.forEach(function (a) { a.classList.remove("is-active"); });
+    }, { rootMargin: "-45% 0px -50% 0px" }).observe(hero);
   }
 
-  /* --------------------------------------------------------------- sections */
-  function renderHero() {
-    var H = D.hero;
-    return (
-      '<section class="hero" id="topic" data-nav="topic"><div class="wrap">' +
-      '<span class="eyebrow">' + esc(t(H.eyebrow)) + "</span>" +
-      '<h1 class="hero-title">' + esc(t(H.title)).replace(/\uff0c/, "\uff0c<br />") + "</h1>" +
-      '<div class="hero-lede">' + H.lede.map(function (p) { return "<p>" + rich(p) + "</p>"; }).join("") + "</div>" +
-      '<ol class="pipeline">' +
-      H.pipeline
-        .map(function (p, i) {
-          return (
-            '<li class="pipe-stage">' + tile(p.icon, "accent") + '<span class="pipe-idx">0' + (i + 1) + '</span><span class="pipe-name">' + esc(t(p.name)) +
-            '</span><span class="pipe-desc">' + esc(t(p.desc)) + "</span></li>"
-          );
-        })
-        .join("") +
-      "</ol>" +
-      '<div class="callouts-label">' + esc(t(H.callouts_label)) + "</div>" +
-      '<div class="callouts">' +
-      H.callouts
-        .map(function (c) {
-          return (
-            '<div class="callout tone-' + c.tone + '">' + tile(c.icon, c.tone) + '<div class="callout-value">' + esc(c.value) + '</div><p class="callout-label">' +
-            esc(t(c.label)) + "</p></div>"
-          );
-        })
-        .join("") +
-      "</div>" +
-      '<p class="hero-note">' + icon("info", "icon-sm") + "<span>" + esc(t(H.note)) + "</span></p>" +
-      "</div></section>"
-    );
-  }
-
-  function renderStep(s, idx) {
-    var U = D.ui;
-    var total = D.steps.length;
-    var next = D.steps[idx + 1];
-    var link = next
-      ? '<a class="next-link" href="#' + next.id + '">' + esc(t(U.next)) + " · " + esc(t(next.nav)) + " →</a>"
-      : '<a class="next-link" href="#future">' + esc(t(U.next)) + " · " + esc(t(D.future.title)) + " →</a>";
-    return (
-      '<section class="step" id="' + s.id + '" data-nav="' + s.id + '"><div class="wrap">' +
-      '<div class="step-head">' + tile(s.icon, "ink") + '<div><div class="step-tag">' + esc(fill(t(U.step_label), { n: s.n })) + " / " + total + " · " + esc(t(s.nav)) + "</div>" +
-      '<h2 class="step-title">' + esc(t(s.title)) + "</h2>" +
-      '<p class="step-lead">' + rich(s.lead) + "</p></div></div>" +
-      renderFigure(s.widget, s.id + "-fig", t(U.figure) + " " + s.n, s) +
-      link +
-      "</div></section>"
-    );
-  }
-
-  function renderFuture() {
-    var F = D.future;
-    var N = D.footnote;
-    return (
-      '<section class="future" id="future" data-nav="future"><div class="wrap">' +
-      '<h2 class="section-title">' + esc(t(F.title)) + "</h2>" +
-      '<ol class="future-list">' +
-      F.items
-        .map(function (it) {
-          return '<li class="future-item">' + tile(it.icon, "accent") + "<p>" + esc(t(it.text)) + "</p></li>";
-        })
-        .join("") +
-      "</ol>" +
-      '<details class="footnote" data-did="footnote"><summary>' + icon("info", "icon-sm") + "<span>" + esc(t(N.title)) + "</span></summary><ul>" +
-      N.lines
-        .map(function (l) {
-          return "<li>" + esc(t(l)).replace(/(p\s*=\s*)?\d+(?:\.\d+)?e-\d+/g, '<span class="nowrap">$&</span>') + "</li>";
-        })
-        .join("") +
-      "</ul></details>" +
-      "</div></section>"
-    );
-  }
-
-  function renderChrome() {
-    var U = D.ui;
-    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-    document.title = t(D.meta.title);
-    var md = document.querySelector('meta[name="description"]');
-    if (md) md.setAttribute("content", t(D.meta.description));
-    var brand = document.getElementById("brand-text");
-    if (brand) brand.textContent = t(U.brand);
-    var nav = document.getElementById("stepnav");
-    if (nav) {
-      var items = [{ id: "topic", num: "00", label: t(U.nav_topic) }]
-        .concat(D.steps.map(function (s) { return { id: s.id, num: "0" + s.n, label: t(s.nav) }; }))
-        .concat([{ id: "future", num: "→", label: t(U.nav_future) }]);
-      nav.innerHTML = items
-        .map(function (it) {
-          return '<a href="#' + it.id + '" data-target="' + it.id + '" title="' + esc(it.label) + '"><span class="nav-num">' + esc(it.num) + '</span><span class="nav-text">' + esc(it.label) + "</span></a>";
-        })
-        .join("");
-    }
-    var lang = document.getElementById("lang");
-    if (lang) {
-      lang.setAttribute("aria-label", t(U.lang_group_label));
-      var btns = lang.querySelectorAll("button[data-lang]");
-      for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-lang") === state.lang ? "true" : "false");
-    }
-    var fl = document.getElementById("footer-left");
-    var fr = document.getElementById("footer-right");
-    if (fl) fl.textContent = t(U.footer_left);
-    if (fr) fr.textContent = t(U.footer_right);
-  }
-
-  function renderPage() {
-    WIDGETS = {};
-    renderChrome();
-    app.innerHTML = renderHero() + D.steps.map(renderStep).join("") + renderFuture();
+  function init() {
+    if (reduceMotion) document.documentElement.classList.add("reduce-motion");
+    state.lang = initialLang();
+    renderAll();
+    bind();
     observe();
   }
 
-  /* ------------------------------------------------------- observers & nav */
-  var navObserver = null;
-  var figObserver = null;
-
-  function observe() {
-    if (!("IntersectionObserver" in window)) return;
-    if (navObserver) navObserver.disconnect();
-    if (figObserver) figObserver.disconnect();
-    var visible = {};
-    navObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (e) {
-          visible[e.target.id] = e.isIntersecting ? e.intersectionRect.height : 0;
-        });
-        var best = null;
-        var bestH = 0;
-        Object.keys(visible).forEach(function (k) {
-          if (visible[k] > bestH) {
-            bestH = visible[k];
-            best = k;
-          }
-        });
-        if (best) setActiveNav(best);
-      },
-      { rootMargin: "-60px 0px -35% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
-    );
-    app.querySelectorAll("[data-nav]").forEach(function (s) {
-      navObserver.observe(s);
-    });
-    figObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          var id = e.target.getAttribute("data-wid");
-          figObserver.unobserve(e.target);
-          if (state.seen[id]) return;
-          state.seen[id] = true;
-          replay(e.target.querySelector('[data-slot="canvas"]'));
-        });
-      },
-      { threshold: 0.2 }
-    );
-    app.querySelectorAll("[data-wid]").forEach(function (f) {
-      if (!state.seen[f.getAttribute("data-wid")]) figObserver.observe(f);
-    });
-  }
-
-  function setActiveNav(id) {
-    document.querySelectorAll("#stepnav a").forEach(function (a) {
-      a.classList.toggle("is-active", a.getAttribute("data-target") === id);
-    });
-  }
-
-  /* -------------------------------------------------------------- events */
-  document.addEventListener("click", function (ev) {
-    var btn = ev.target.closest ? ev.target.closest("button[data-w]") : null;
-    if (btn) {
-      var id = btn.getAttribute("data-w");
-      var key = btn.getAttribute("data-key");
-      var val = btn.getAttribute("data-val");
-      var st = state.w[id];
-      if (st && st[key] !== val) {
-        st[key] = val;
-        updateFigure(id);
-      }
-      return;
-    }
-    var lb = ev.target.closest ? ev.target.closest("button[data-lang]") : null;
-    if (lb && lb.getAttribute("data-lang") !== state.lang) switchLang(lb.getAttribute("data-lang"));
-  });
-
-  function switchLang(lang) {
-    var anchor = null;
-    var offset = 0;
-    var secs = app.querySelectorAll("[data-nav]");
-    for (var i = 0; i < secs.length; i++) {
-      var r = secs[i].getBoundingClientRect();
-      if (r.bottom > 64) {
-        anchor = secs[i].id;
-        offset = r.top;
-        break;
-      }
-    }
-    var open = {};
-    app.querySelectorAll("details[data-did]").forEach(function (d) {
-      if (d.open) open[d.getAttribute("data-did")] = true;
-    });
-    state.lang = lang;
-    try {
-      window.localStorage.setItem("pitch-lang", lang);
-    } catch (e) {
-      /* ignore */
-    }
-    renderPage();
-    app.querySelectorAll("details[data-did]").forEach(function (d) {
-      if (open[d.getAttribute("data-did")]) d.open = true;
-    });
-    if (anchor) {
-      var el = document.getElementById(anchor);
-      if (el) jumpTo(window.pageYOffset + el.getBoundingClientRect().top - offset);
-    }
-  }
-
-  function jumpTo(y) {
-    var html = document.documentElement;
-    var prev = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto";
-    window.scrollTo(0, y);
-    html.style.scrollBehavior = prev;
-  }
-
-  var topbar = document.getElementById("topbar");
-  function onScroll() {
-    if (topbar) topbar.classList.toggle("is-scrolled", window.pageYOffset > 8);
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-
-  renderPage();
-  onScroll();
-
-  // content is rendered by script, so honour a #section deep link after render
-  if (window.location.hash && window.location.hash.length > 1) {
-    var target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-    if (target) {
-      document.documentElement.style.scrollBehavior = "auto";
-      target.scrollIntoView();
-      document.documentElement.style.scrollBehavior = "";
-    }
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
